@@ -1,0 +1,26 @@
+name: Safari check of the live page
+# The page at its real address on the web, opened in Apple's own Safari on a hosted Mac. Starts when live.txt changes.
+on:
+  push:
+    branches: [safari-check]
+    paths: [live.txt]
+permissions:
+  contents: write
+concurrency:
+  group: safari-live
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env: { TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: check, persist-credentials: false }
+      - run: |
+          sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString; sudo safaridriver --enable; mkdir -p site
+          for d in -g com.apple.Safari com.apple.WebKit.GPU com.apple.WebKit.WebContent; do defaults write $d WebKitAllowWebGPUOnVMs -bool YES; done
+          curl -sI https://bennithevrtester.github.io/battlefield-web/ | head -20; curl -s https://bennithevrtester.github.io/battlefield-web/ | grep -o 'b-[0-9a-f]*/main.js' | head -1
+      - run: python3 check/run.py site results $(grep -v '^#' check/live.txt)
+      - if: always()
+        run: bash check/keep.sh results safari-results-live
