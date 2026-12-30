@@ -106,7 +106,11 @@ def main():
             wd('POST', f'/session/{sid}/execute/sync', {'script': 'if (window.hx) { ' + open(os.path.join(HERE, 't/still.js')).read() + ' }', 'args': []})
             body = open(os.path.join(HERE, 't', script + '.js')).read()
             res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + WATCH + ' return Promise.race([watch, (async () => { ' + body + '\n})()]); })().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 920))
-        except Exception as e: res = {'driver': str(e)[:800], 'before': res}
+        except Exception as e:
+            res = {'driver': str(e)[:800], 'before': res}
+            for k in range(3):          # (perhaps the page opened itself anew: what does its own log say?)
+                try: res['page'] = wd('POST', f'/session/{sid}/execute/sync', {'script': 'return [location.href, performance.now(), document.getElementById("loadtext").textContent, window.hx ? hx.steady.log.slice(-22) : (localStorage.getItem("hx.log") || "").slice(-3000), window.hx && hx.player.errors]', 'args': []}, 40); break
+                except Exception as f: res['page'] = str(f)[:300]; time.sleep(4)
         try:
             subprocess.run(['screencapture', '-x', os.path.join(OUT, f'screen-{len(report)}.png')], timeout=30); wd('DELETE', f'/session/{sid}', wait=60)
         except Exception as e: print('at the end:', str(e)[:200], flush=True)
