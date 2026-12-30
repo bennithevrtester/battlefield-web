@@ -1,5 +1,2 @@
-probe
 round,3;live
-tour,thermopylae
 round,3;live
-tour,cannae

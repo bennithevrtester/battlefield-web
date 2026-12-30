@@ -1,12 +1,2 @@
-probe
-round,4;live
-tour,thermopylae
-tour,cannae
-tour,alesia
-tour,hastings
-tour,vienna1683
-tour,leuthen
-tour,trafalgar
-tour,austerlitz
-tour,waterloo
-tour,koeniggraetz
+round,5;live
+round,5;live
