@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hastings XR in the browser</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #f5eddc; --soft: #cdbd9c; --gold: #e8b54a; --sheet: rgba(24, 20, 16, .9); --line: rgba(255, 240, 210, .16); --key: rgba(255, 240, 210, .1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14110e; color: var(--ink); font: 16px/1.45 -apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: var(--key); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-height: 44px; min-width: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  button:hover { background: rgba(255, 240, 210, .18); } button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button b { font-weight: 600; } button small { color: var(--soft); font-size: 13px; line-height: 1.25; } button.on { border-color: var(--gold); background: rgba(232, 181, 74, .22); } button:disabled { opacity: .4; cursor: default; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #menu { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 110px); overflow: auto; padding: 14px 16px 16px; background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; display: none; }
+  .in #menu { display: block; } .folded #menu { display: none; }
+  #menu .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } #menu h2 { font-size: 20px; margin: 0; font-weight: 600; } .clock { color: var(--gold); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #menu p { margin: 6px 0; } #menu p.small { color: var(--soft); font-size: 14px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .fact { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-top: 8px; } .fact b { font-weight: 600; } .fact span { text-align: right; } .chip { font-size: 14px; font-weight: 600; padding: 1px 12px; border-radius: 12px; background: rgba(255, 240, 210, .14); white-space: nowrap; } .chip.working { background: rgb(74, 104, 172); } .chip.decisive { background: var(--gold); color: #1c1408; }
+  .meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; } .chart { display: block; width: 100%; height: auto; border-radius: 6px; margin: 8px 0; }
+  .bar { position: relative; height: 34px; margin-top: 8px; cursor: pointer; touch-action: none; } .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 7px; border-radius: 4px; background: var(--line); }
+  .bar .done { position: absolute; left: 0; top: 14px; height: 7px; border-radius: 4px; background: var(--gold); } .bar .done::after { content: ""; position: absolute; right: -9px; top: -6px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink); } .bar i { position: absolute; top: 10px; width: 2px; height: 15px; background: rgba(255, 240, 210, .5); }
+  #top { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: none; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 32px); } .in #top { display: flex; }
+  #vr { background: var(--gold); color: #1c1408; font-weight: 600; padding: 7px 18px; } #fold { background: var(--sheet); border-color: var(--line); }
+  #tips { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); text-align: right; font-size: 14px; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 8px #000; display: none; max-width: 420px; pointer-events: none; } .in #tips { display: block; } #tips span { display: block; }
+  #start { position: fixed; inset: 0; overflow: auto; background: #14110e; padding: calc(28px + env(safe-area-inset-top)) 24px 40px; } .in #start { background: rgba(20, 17, 14, .8); }
+  #start > div { max-width: 1160px; margin: 0 auto; } h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 8px; font-weight: 600; text-wrap: balance; } #start p { color: var(--soft); max-width: 66ch; margin: 0 0 22px; }
+  #battles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; } @media (max-width: 1080px) { #battles { grid-template-columns: 1fr 1fr; } } @media (max-width: 460px) { #battles { grid-template-columns: 1fr; } }
+  .battle { align-items: flex-start; text-align: left; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); min-height: 168px; display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; gap: 4px; } .battle i { font-style: normal; color: var(--gold); font-size: 17px; font-variant-numeric: tabular-nums; } .battle b { font-size: 23px; line-height: 1.2; } .battle span { color: var(--ink); font-size: 16px; line-height: 1.35; padding-top: 4px; } .battle small { font-size: 14px; padding-top: 8px; }
+  #load { display: none; margin-top: 24px; } .loading #load { display: block; } .loading #battles { opacity: .35; pointer-events: none; } #loadtrack { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 10px; } #loadbar { height: 100%; width: 0; background: var(--gold); }
+  #hint { color: var(--soft); font-size: 15px; display: block; margin-top: 22px; }
+  #problems { position: fixed; left: 16px; right: 16px; top: 76px; max-height: 40%; overflow: auto; margin: 0; padding: 12px; background: rgba(70, 22, 14, .94); border-radius: 10px; font: 13px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; z-index: 3; }
+  @media (max-width: 640px) { #tips { display: none !important; } #menu { left: 8px; width: calc(100vw - 16px); bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 62vh; padding: 12px; } .row { gap: 6px; } button { padding: 6px; font-size: 15px; } }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The battlefield"></canvas>
+<div id="menu"></div>
+<div id="top"><button id="fold"><b>Hide or show the menu</b></button><button id="vr" disabled><b>Enter the battlefield</b></button></div>
+<div id="tips"><span id="fps"></span><span id="status"></span><span>Drag the ground to move, scroll to come closer</span><span>Click a unit to learn about it, double-click a place to stand there</span><span>On the ground: drag to look, W A S D to walk</span></div>
+<div id="start"><div><h1>Ten battles, from above and from among the men</h1><p>The battle code of the Galaxy XR app, running in the browser. Choose a battle, let the hours pass, come down to the ground, or stand beside a commander.</p><div id="battles"></div><div id="load"><span id="loadtext"></span><div id="loadtrack"><div id="loadbar"></div></div></div><span id="hint"></span></div></div>
+<pre id="problems" hidden></pre>
+<script type="module" src="main.js"></script>
+</body>
+</html>
