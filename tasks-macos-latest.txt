@@ -1,5 +1,3 @@
+round,9;live
 xr2,hastings,koeniggraetz;mock
-xr2,hastings,koeniggraetz;mock
-xr2,trafalgar,koeniggraetz;mock
-xr2,leuthen,koeniggraetz;mock
-xr2,hastings,koeniggraetz;mock
+xr2,cannae,vienna1683;mock

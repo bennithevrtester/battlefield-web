@@ -1,5 +1,3 @@
-xr2,hastings,koeniggraetz;mock
-xr2,koeniggraetz,alesia;mock
-xr2,cannae,koeniggraetz;mock
-xr2,vienna1683,koeniggraetz;mock
-round,2;live
+round,40,koeniggraetz,vienna1683;live
+xr2,waterloo,koeniggraetz;mock
+xr2,alesia,austerlitz;mock

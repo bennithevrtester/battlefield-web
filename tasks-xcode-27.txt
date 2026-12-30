@@ -1,5 +1,6 @@
-xr2,hastings,koeniggraetz;mock
+round,5;live
+tour2,thermopylae,trafalgar
+tour2,cannae,vienna1683
 xr2,hastings,koeniggraetz;mock
 xr2,trafalgar,koeniggraetz;mock
-xr2,leuthen,koeniggraetz;mock
-xr2,hastings,koeniggraetz;mock
+round,3;live
