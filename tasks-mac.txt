@@ -1,3 +1,4 @@
 probe
 tour,hastings
 tour,waterloo
+tour,trafalgar

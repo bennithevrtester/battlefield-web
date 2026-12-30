@@ -7,6 +7,10 @@ HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
 os.makedirs(OUT, exist_ok=True)
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.wasm': 'application/wasm', '.m4a': 'audio/mp4', '.flac': 'audio/flac', '.webp': 'image/webp'}
 
+class Quiet(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, *a): pass
+
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
@@ -42,6 +46,7 @@ def vision():
     if not have: return
     key = lambda x: [int(n) for n in x[0].split('.')[-1].split('-')[1:]]; have.sort(key=key); want = os.environ.get('VISION'); pick = [x for x in have if want and want in x[0]] or have[-1:]; rt, d = pick[-1]; u = d['udid']; print('taking', rt, d['name'], flush=True); t0 = time.time()
     print(run('xcrun', 'simctl', 'boot', u).stderr[:300]); r = run('xcrun', 'simctl', 'bootstatus', u, '-b', t=900); print('booted after', round(time.time() - t0), 's', r.stdout[-300:], flush=True); time.sleep(20)
+    for dom in ('-g', 'com.apple.mobilesafari', 'com.apple.WebKit.GPU'): print(run('xcrun', 'simctl', 'spawn', u, 'defaults', 'write', dom, 'WebKitAllowWebGPUOnVMs', '-bool', 'YES').stderr[:200])
     for n, task in enumerate(TASKS[1:]):
         parts = task.split(';'); script, *args = parts[0].split(','); tag = f'vision-{n}-{script}' + ('-' + args[0] if args else ''); url = f'http://localhost:{PORT}/auto.html?test=1&auto={script}&args={",".join(args)}&tag={tag}' + ''.join('&' + p.strip('&') for p in parts[1:]); t0 = time.time()
         try: o = run('xcrun', 'simctl', 'openurl', u, url, t=180); print(task, 'opened', o.returncode, o.stderr[:200], flush=True)
@@ -54,7 +59,7 @@ def vision():
         time.sleep(1); snap(1); print(tag, round(time.time() - t0), 's', open(done).read()[:5000] if os.path.exists(done) else 'no answer', flush=True)
 
 def main():
-    threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever, daemon=True).start()
+    threading.Thread(target=Quiet(('127.0.0.1', PORT), H).serve_forever, daemon=True).start()
     if TASKS and TASKS[0] == 'vision': return vision()
     if TASKS and TASKS[0] == 'serve': threading.Event().wait()
     drv = subprocess.Popen(['safaridriver', '-p', str(WD)]); report = []

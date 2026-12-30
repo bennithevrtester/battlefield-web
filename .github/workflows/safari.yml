@@ -25,6 +25,13 @@ jobs:
         with: { ref: main, path: site, persist-credentials: false }
       - run: |
           sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString; system_profiler SPDisplaysDataType | head -20; sudo safaridriver --enable
+          # (a hosted Mac is a virtual machine; Safari keeps WebGPU off there unless this switch of WebKit is set)
+          for d in -g com.apple.Safari com.apple.WebKit.GPU com.apple.WebKit.WebContent; do defaults write $d WebKitAllowWebGPUOnVMs -bool YES; done
+          cat > g.swift <<'X'
+          import Metal
+          let d = MTLCreateSystemDefaultDevice()!; print(d.name, "apple4", d.supportsFamily(.apple4), "apple5", d.supportsFamily(.apple5), "apple7", d.supportsFamily(.apple7), "mac2", d.supportsFamily(.mac2), "metal3", d.supportsFamily(.metal3), "memory", d.recommendedMaxWorkingSetSize / 1048576)
+          X
+          swift g.swift || true
       - run: python3 check/run.py site results $(cat check/tasks-mac.txt)
       - if: always()
         run: bash check/keep.sh results safari-results-${{ matrix.runner }}
