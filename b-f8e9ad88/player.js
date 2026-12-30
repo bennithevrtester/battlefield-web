@@ -1,7 +1,7 @@
 // Hastings XR in the browser: the app's own scene code (C#, carried over to WebAssembly) works out every frame; this player carries its lists out on the chip.
 // app.wasm gives: which picture, shape or row of numbers has changed; what to compute; what to draw with which program, values and pictures.
 'use strict';
-import { Hands, unstep, halves } from './unpack.js';
+import { Hands, unstep, halves, free } from './unpack.js';
 const U = GPUBufferUsage, TU = GPUTextureUsage, SS = GPUShaderStage;
 
 // ---------------------------------------------------------------------------------------------- small matrix kit (row-major: m[row * 4 + column])
@@ -46,7 +46,7 @@ const RT = { 100: 'rgba8unorm', 101: 'depth32float', 102: 'rgba16float', 122: 'r
 const BPP = { 'rgba8unorm': 4, 'rgba8unorm-srgb': 4, 'r8unorm': 1, 'rg8unorm': 2, 'r16float': 2, 'rg16float': 4, 'rgba16float': 8 };
 
 export class Player {
-  constructor() { this.files = new Map(); this.mods = new Map(); this.pipeCache = new Map(); this.tools = new Map(); this.shared = new Map(); this.loaded = 0; this.base = new URL('.', import.meta.url).href; this.errors = []; this.targets = {}; this.stamp = 0; this.hands = new Hands(); this.queue = []; this.spare = new Map(); this.turn = 0; }
+  constructor() { this.files = new Map(); this.held = new Map(); this.mods = new Map(); this.pipeCache = new Map(); this.tools = new Map(); this.shared = new Map(); this.loaded = 0; this.base = new URL('.', import.meta.url).href; this.errors = []; this.targets = {}; this.stamp = 0; this.hands = new Hands(); this.queue = []; this.spare = new Map(); this.going = []; this.turn = 0; }
   async init(opts = {}) {
     if (!navigator.gpu) throw new Error('This browser has no WebGPU, which the battlefield needs.');
     let adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', xrCompatible: true }).catch(() => null);
@@ -80,7 +80,12 @@ export class Player {
   // what an earlier version left behind on the device
   async tidy() { const good = new Set(this.index.names.map(n => new URL('store/' + n + '.bin', this.root).href)); for (const k of await this.store.keys()) if (!good.has(k.url)) await this.store.delete(k); }
   partsOf(d) { const S = this.index.starts, find = o => { let a = 0, b = S.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (S[m] <= o) a = m; else b = m - 1; } return a; }; return [find(d.o), find(d.o + d.z - 1)]; }
-  async blob(d, how) { const u = await this.unpack(d, how); if (this.uses) { const [a, b] = this.partsOf(d); for (let i = a; i <= b; i++) { const n = (this.uses.get(i) || 0) - 1; this.uses.set(i, n); if (n <= 0) this.files.delete(i); } } return u; }
+  // What comes back belongs to the caller alone (he gives it back with free()). A part that nobody needs any more is given back here.
+  async blob(d, how) {
+    const [a, b] = this.partsOf(d), H = this.held; for (let i = a; i <= b; i++) H.set(i, (H.get(i) || 0) + 1); let u;
+    try { u = await this.unpack(d, how); if (d.f === 'r' && !how && a === b) u = u.slice(); } finally { for (let i = a; i <= b; i++) H.set(i, H.get(i) - 1); }
+    if (this.uses) for (let i = a; i <= b; i++) { const n = (this.uses.get(i) || 0) - 1; this.uses.set(i, n); if (n <= 0) { const p = this.files.get(i); this.files.delete(i); if (p && !H.get(i)) p.then(free, () => {}); } } return u;
+  }
   // A battle is a few hundred pieces. Only some are unpacked at a time, otherwise a headset would hold everything twice for a moment.
   // If nothing at all moves for forty seconds, the loading is given up (and tried once more by the page).
   async few(jobs, n) {
@@ -104,9 +109,11 @@ export class Player {
   // ------------------------------------------------------------------ pictures
   // Most pictures of a battle have the same size in the next one. So a picture that is no longer needed is laid aside and written over, not thrown away: Safari lets go of a destroyed one only when its script engine tidies up, and by then several battles can lie in the memory.
   made(d) { const key = [d.format, d.size.join('x'), d.dimension || '2d', d.mipLevelCount || 1, d.usage].join(' '), L = this.spare.get(key); let t = L && L.pop(); if (t) t.again = true; else { t = this.device.createTexture(d); t.kind = key; const m = /astc-(\d+)x(\d+)/.exec(d.format), [w, h, n] = d.size; t.bytes = (m ? Math.ceil(w / m[1]) * Math.ceil(h / m[2]) * 16 : w * h * (BPP[d.format] || 4)) * (n || 1) * (d.mipLevelCount > 1 ? 1.34 : 1); } return t; }
-  aside(t) { if (!t.kind) { t.destroy(); return; } const L = this.spare.get(t.kind); if (L) L.push(t); else this.spare.set(t.kind, [t]); }
+  // Pictures on their way to the eyes may still need what is given up here. WebGPU promises that this does no harm, but Safari leaves it to the driver of the chip, and a chip that reaches for something gone takes the whole graphics with it. So a thing goes only when everything sent so far has been drawn.
+  drop(x) { this.going.push(x); if (this.going.length > 1) return; Promise.resolve().then(() => { const L = this.going; this.going = []; this.device.queue.onSubmittedWorkDone().then(() => { for (const y of L) y.destroy(); }, () => {}); }); }
+  aside(t) { if (!t.kind) { this.drop(t); return; } const L = this.spare.get(t.kind); if (L) L.push(t); else this.spare.set(t.kind, [t]); }
   // after a battle has taken what it needs: of what is left over, 120 MB are kept for the next one
-  tidied() { let room = 120e6; for (const [k, L] of this.spare) { const stay = L.filter(t => (room -= t.bytes) >= 0 || (t.destroy(), room += t.bytes, false)); if (stay.length) this.spare.set(k, stay); else this.spare.delete(k); } }
+  tidied() { let room = 120e6; for (const [k, L] of this.spare) { const stay = L.filter(t => (room -= t.bytes) >= 0 || (this.drop(t), room += t.bytes, false)); if (stay.length) this.spare.set(k, stay); else this.spare.delete(k); } }
   async picture(t) {
     const dev = this.device; if (t.none) return null; if (t.rt) return this.canvas(t.id, t.fmt, t.w, t.h, t.d, t.dim, t.mips);
     const key = t.data.o + '|' + t.format; let e = this.shared.get(key); if (e) { e.stamp = this.stamp; return e.p; }
@@ -114,9 +121,9 @@ export class Player {
       let data = await this.blob(t.data, t.lean ? { lean: t.lean, w: t.w, h: t.h } : t.steps ? { steps: t.steps, w: t.w, h: t.h } : null); if (data.byteOffset || data.buffer.byteLength !== data.byteLength) data = data.slice();
       if (t.levels) {
         const b = t.block, tex = this.made({ label: t.name, size: [t.w, t.h, t.d], format: t.format, mipLevelCount: t.levels.length, usage: TU.TEXTURE_BINDING | TU.COPY_DST }); let at = 0;
-        t.levels.forEach(([w, h], level) => { const bw = Math.ceil(w / b), bh = Math.ceil(h / b); for (let l = 0; l < t.d; l++) { dev.queue.writeTexture({ texture: tex, mipLevel: level, origin: [0, 0, l] }, data, { offset: at, bytesPerRow: bw * 16, rowsPerImage: bh }, [bw * b, bh * b, 1]); at += bw * bh * 16; } }); await this.flow(data.byteLength); return { tex, format: t.format, dim: t.dim };
+        t.levels.forEach(([w, h], level) => { const bw = Math.ceil(w / b), bh = Math.ceil(h / b); for (let l = 0; l < t.d; l++) { dev.queue.writeTexture({ texture: tex, mipLevel: level, origin: [0, 0, l] }, data, { offset: at, bytesPerRow: bw * 16, rowsPerImage: bh }, [bw * b, bh * b, 1]); at += bw * bh * 16; } }); const all = data.byteLength; free(data); await this.flow(all); return { tex, format: t.format, dim: t.dim };
       }
-      const made = this.fresh(t.name, t.format, t.w, t.h, t.d, t.dim, t.mips, data, !!t.split); await this.flow(data.byteLength); return made;
+      const made = this.fresh(t.name, t.format, t.w, t.h, t.d, t.dim, t.mips, data, !!t.split), all = data.byteLength; free(data); await this.flow(all); return made;
     };
     e = { p: make(), stamp: this.stamp }; e.p.then(x => { e.done = true; e.got = x; }, () => { if (this.shared.get(key) === e) this.shared.delete(key); }); this.shared.set(key, e); return e.p;
   }
@@ -228,10 +235,10 @@ export class Player {
       text = (p, n) => new TextDecoder(n > 0 ? 'utf-8' : 'utf-8').decode(new Uint8Array(mem.buffer, p, n)), wide = (p, n) => new TextDecoder('utf-16le').decode(new Uint8Array(mem.buffer, p, n * 2));
     this.last = B; this.high = m.base + m.heap; const env = { memory: mem, fail: (p, n) => { const s = text(p, n); this.errors.push('the battle stopped: ' + s); console.error(s); }, say: (p, n) => console.log(wide(p, n)), num: (k, v) => { if (k >= 0) console.log('#' + k, v); }, now: () => performance.now() };
     B.X = (await WebAssembly.instantiate(this.code, { env })).exports; const u8 = () => new Uint8Array(mem.buffer), jobs = [];
-    jobs.push(() => this.blob(m.small).then(d => { if (turn === this.turn) for (const [to, from, n] of m.seg) u8().set(d.subarray(from, from + n), m.base + to); })); jobs.push(() => this.blob(m.statics).then(d => { if (turn === this.turn) u8().set(d, m.stat); }));
-    for (const [to, p, st] of m.big) jobs.push(() => this.blob(p, st ? { field: st } : null).then(d => { if (turn === this.turn) u8().set(d, m.base + to); }));
+    jobs.push(() => this.blob(m.small).then(d => { if (turn === this.turn) for (const [to, from, n] of m.seg) u8().set(d.subarray(from, from + n), m.base + to); free(d); })); jobs.push(() => this.blob(m.statics).then(d => { if (turn === this.turn) u8().set(d, m.stat); free(d); }));
+    for (const [to, p, st] of m.big) jobs.push(() => this.blob(p, st ? { field: st } : null).then(d => { if (turn === this.turn) u8().set(d, m.base + to); free(d); }));
     for (const t of m.tex) jobs.push(() => this.picture(t).then(e => { if (e) B.tex.set(t.id, e); }));
-    const shape = (d, usage) => { const key = d.o + '|' + usage; let e = this.shared.get(key); if (!e) { e = { p: this.blob(d).then(a => { const n = (a.length + 3) & ~3, g = dev.createBuffer({ size: Math.max(16, n), usage: usage | U.COPY_DST }); if (n !== a.length) { const w = new Uint8Array(n); w.set(a); a = w; } if (n) dev.queue.writeBuffer(g, 0, a); return this.flow(n).then(() => ({ tex: g })); }) }; const mine = e; e.p.then(x => { mine.done = true; mine.got = x; }, () => { if (this.shared.get(key) === mine) this.shared.delete(key); }); this.shared.set(key, e); } e.stamp = this.stamp; return e.p; };
+    const shape = (d, usage) => { const key = d.o + '|' + usage; let e = this.shared.get(key); if (!e) { e = { p: this.blob(d).then(a => { const n = (a.length + 3) & ~3, g = dev.createBuffer({ size: Math.max(16, n), usage: usage | U.COPY_DST }); if (n !== a.length) { const w = new Uint8Array(n); w.set(a); free(a); a = w; } if (n) dev.queue.writeBuffer(g, 0, a); free(a); return this.flow(n).then(() => ({ tex: g })); }) }; const mine = e; e.p.then(x => { mine.done = true; mine.got = x; }, () => { if (this.shared.get(key) === mine) this.shared.delete(key); }); this.shared.set(key, e); } e.stamp = this.stamp; return e.p; };
     for (const q of m.mesh) jobs.push(() => Promise.all([shape(q.vb, U.VERTEX), shape(q.ib, U.INDEX)]).then(([a, b]) => B.mesh.set(q.id, { vb: a.tex, ib: b.tex })));
     await this.few(jobs, 6); this.uses = null; progress && progress('programs');
     const dv = new DataView(mem.buffer), top = (m.base + m.heap + 15) & ~15; dv.setUint32(B.X.heapTop.value, top, true); dv.setUint32(B.X.heapBase.value, top, true); dv.setUint32(B.X.heapEnd.value, mem.buffer.byteLength, true); this.look(B); B.X.Wake();
@@ -240,12 +247,12 @@ export class Player {
   }
   // the app's memory as numbers (anew when it has grown)
   look(B) { const b = B.mem.buffer; if (B.seen === b) return; B.seen = b; B.In = new Float32Array(b, B.m.in + 16, 64); B.Out = new Int32Array(b, B.m.out + 16, 64); B.Info = new Float32Array(b, B.m.info + 16, 64); }
-  row(B, id, addr, lo, hi, size) { let g = B.buf.get(id); if (!g || g.size < size) { if (g) { g.destroy(); this.forget(B, 3, id); } g = this.device.createBuffer({ size: Math.max(16, (size + 3) & ~3), usage: U.STORAGE | U.COPY_DST | U.COPY_SRC }); B.buf.set(id, g); lo = 0; hi = size; } const a = lo & ~3, n = Math.min(size, (hi + 3) & ~3) - a; if (n > 0) this.device.queue.writeBuffer(g, a, B.mem.buffer, addr + a, n); }
+  row(B, id, addr, lo, hi, size) { let g = B.buf.get(id); if (!g || g.size < size) { if (g) { this.drop(g); this.forget(B, 3, id); } g = this.device.createBuffer({ size: Math.max(16, (size + 3) & ~3), usage: U.STORAGE | U.COPY_DST | U.COPY_SRC }); B.buf.set(id, g); lo = 0; hi = size; } const a = lo & ~3, n = Math.min(size, (hi + 3) & ~3) - a; if (n > 0) this.device.queue.writeBuffer(g, a, B.mem.buffer, addr + a, n); }
   forget(B, kind, id) { for (let g = 0; g < B.groups.length; g++) { if (!B.groups[g]) continue; const a = B.GO[g], n = B.GP[a + 1]; for (let i = 0; i < n; i += 4) if ((kind === 3 ? B.GP[a + 3 + i] === 3 : B.GP[a + 3 + i] < 2) && B.GP[a + 4 + i] === id) { B.groups[g] = undefined; break; } } }
   computed(g) { const prog = g.prog, key = 'c' + prog.code[0].o + JSON.stringify(g.sig); let p = this.pipeCache.get(key); if (!p) { p = { pipe: null }; this.pipeCache.set(key, p); p.ready = this.lane(() => this.module(prog, 0, g.sig).then(mod => this.device.createComputePipelineAsync({ label: prog.name + ' ' + prog.mode, layout: this.layoutOf(prog, g.sig, true).pl, compute: { module: mod, entryPoint: prog.entries[0] } }))).then(x => { p.pipe = x; }).catch(e => { this.errors.push(prog.name + ' ' + prog.mode + ': ' + e.message); }); } return p; }
   // every program the battle is known to use, before the first picture is shown (what is computed must not miss its first turn)
   async ready(B) { this.step(B, { eye: B.eye0 || [0, 100, 0], q: [0, 0, 0, 1], scale: 1, fov: 70, aspect: 1.5, near: 0.06, far: 48000 }, 0.001); const all = []; for (let p = 0; p < B.Out[14]; p++) all.push(this.pipe(B, p).ready); for (let g = 0; g < B.Out[12]; g++) if (this.progs[B.GP[B.GO[g]]].entries.length === 1) all.push(this.computed(this.group(B, g)).ready); if (!await this.within(Promise.all(all), 60000)) this.late = 'some drawing programs took more than a minute'; await this.flow(0); this.tidied(); B.jumped = true; }
-  close(B) { if (!B) return; for (const g of B.buf.values()) g.destroy(); for (const t of B.tex.values()) if (t.own) this.aside(t.tex); for (const m of B.mesh.values()) if (m.own) { m.vb.destroy(); m.ib.destroy(); } if (B.values) B.values.destroy(); for (const [k, e] of this.shared) if (e.stamp !== this.stamp) { this.shared.delete(k); if (e.got) { if (e.got.tex.kind) this.aside(e.got.tex); else e.got.tex.destroy(); } else e.p.then(x => x && x.tex.destroy(), () => {}); } B.groups.length = B.pipes.length = 0; B.tex.clear(); B.mesh.clear(); B.buf.clear(); }
+  close(B) { if (!B) return; for (const g of B.buf.values()) this.drop(g); for (const t of B.tex.values()) if (t.own) this.aside(t.tex); for (const m of B.mesh.values()) if (m.own) { this.drop(m.vb); this.drop(m.ib); } if (B.values) this.drop(B.values); for (const [k, e] of this.shared) if (e.stamp !== this.stamp) { this.shared.delete(k); if (e.got) { this.aside(e.got.tex); } else e.p.then(x => { if (x) this.aside(x.tex); }, () => {}); } B.groups.length = B.pipes.length = 0; B.tex.clear(); B.mesh.clear(); B.buf.clear(); }
 
   // ------------------------------------------------------------------ one step of the battle. v: eye, q (which way), scale, fov, aspect, near, far; lens: both eyes' lenses of a headset
   step(B, v, dt) {
@@ -254,12 +261,12 @@ export class Player {
     B.D = i32(o[1], o[2] * 8); B.C = i32(o[3], o[4] * 12); B.GP = i32(o[9], o[10]); B.GO = i32(o[11], o[12]); B.PT = i32(o[13], o[14] * 8); B.LT = i32(o[15], o[16] * 13); B.PF = new Float32Array(b, o[17], 40 * 16); const up = i32(o[7], o[8] * 16);
     for (let k = 0; k < o[8]; k++) { const a = k * 16;
       if (up[a] === 1) this.row(B, up[a + 1], up[a + 2], up[a + 3], up[a + 4], up[a + 5]);
-      else if (up[a] === 2) { let m = B.mesh.get(up[a + 1]); const nv = up[a + 3], ni = up[a + 5] * 4; if (!m || !m.own || m.vb.size < nv || m.ib.size < ni) { if (m && m.own) { m.vb.destroy(); m.ib.destroy(); } m = { own: true, vb: dev.createBuffer({ size: Math.max(256, (nv * 1.4 | 0) + 3 & ~3), usage: U.VERTEX | U.COPY_DST }), ib: dev.createBuffer({ size: Math.max(256, (ni * 1.4 | 0) + 3 & ~3), usage: U.INDEX | U.COPY_DST }) }; B.mesh.set(up[a + 1], m); } dev.queue.writeBuffer(m.vb, 0, b, up[a + 2], nv); dev.queue.writeBuffer(m.ib, 0, b, up[a + 4], ni); }
+      else if (up[a] === 2) { let m = B.mesh.get(up[a + 1]); const nv = up[a + 3], ni = up[a + 5] * 4; if (!m || !m.own || m.vb.size < nv || m.ib.size < ni) { if (m && m.own) { this.drop(m.vb); this.drop(m.ib); } m = { own: true, vb: dev.createBuffer({ size: Math.max(256, (nv * 1.4 | 0) + 3 & ~3), usage: U.VERTEX | U.COPY_DST }), ib: dev.createBuffer({ size: Math.max(256, (ni * 1.4 | 0) + 3 & ~3), usage: U.INDEX | U.COPY_DST }) }; B.mesh.set(up[a + 1], m); } dev.queue.writeBuffer(m.vb, 0, b, up[a + 2], nv); dev.queue.writeBuffer(m.ib, 0, b, up[a + 4], ni); }
       else { const [id, addr, n, w, h, d, dim, fmt, mips, linear] = up.subarray(a + 1, a + 11); let e = B.tex.get(id);
         if (fmt >= 100) { if (!e || e.w !== w || e.h !== h) { if (e && e.own) this.aside(e.tex); B.tex.set(id, this.canvas(id, fmt, w, h, d, dim, mips)); this.forget(B, 0, id); } continue; } if (!addr) continue;
         let data = new Uint8Array(b, addr, n), f = TF[fmt][0]; if (f === 'rgba8unorm' && !linear) f = 'rgba8unorm-srgb'; if (fmt === 18) data = new Uint8Array(halves(new Float32Array(b, addr, n / 4)).buffer);
         if (e && e.own && e.w === w && e.h === h && e.d === d && e.format === f) this.fill(e, data); else { if (e && e.own) this.aside(e.tex); e = this.fresh('made ' + id, f, w, h, d, dim, mips, data, fmt === 18); e.own = true; B.tex.set(id, e); this.forget(B, 0, id); } } }
-    const n = o[6]; if (!B.values || B.values.size < n) { if (B.values) B.values.destroy(); B.values = dev.createBuffer({ size: Math.max(1 << 20, Math.ceil(n * 1.5 / 65536) * 65536), usage: U.UNIFORM | U.COPY_DST }); B.groups.length = 0; } if (n) dev.queue.writeBuffer(B.values, 0, b, o[5], n);
+    const n = o[6]; if (!B.values || B.values.size < n) { if (B.values) this.drop(B.values); B.values = dev.createBuffer({ size: Math.max(1 << 20, Math.ceil(n * 1.5 / 65536) * 65536), usage: U.UNIFORM | U.COPY_DST }); B.groups.length = 0; } if (n) dev.queue.writeBuffer(B.values, 0, b, o[5], n);
   }
   view(slot, v) { const a = this.viewCpu, o = slot * VSIZE / 4; for (const k in v) { const x = v[k]; a.set(x, o + VIEW[k]); } }
 
@@ -333,7 +340,7 @@ export class Player {
     const dev = this.device, enc = dev.createCommandEncoder(), msaa = this.samples > 1; views.forEach((v, e) => { const tw = v.tw || v.w, th = v.th || v.h, color = msaa ? this.sized('c' + this.colorFormat, tw, th, () => dev.createTexture({ size: [tw, th], format: this.colorFormat, sampleCount: this.samples, usage: TU.RENDER_ATTACHMENT | (TU.TRANSIENT_ATTACHMENT || 0) })) : null, depth = this.sized('d', tw, th, () => dev.createTexture({ size: [tw, th], format: this.depthFormat, sampleCount: this.samples, usage: TU.RENDER_ATTACHMENT | (TU.TRANSIENT_ATTACHMENT || 0) }));
       const dark = [.012, .011, .010, 1], pass = enc.beginRenderPass({ colorAttachments: [msaa ? { view: color.createView(), resolveTarget: v.color, clearValue: dark, loadOp: 'clear', storeOp: 'discard' } : { view: v.color, clearValue: dark, loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: depth.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' } }); if (v.port) pass.setViewport(v.port[0], v.port[1], v.port[2], v.port[3], 0, 1); extra(pass, v, e); this.over(pass, 'veil'); pass.end(); }); return enc;
   }
-  sized(key, w, h, make) { let t = this.targets[key]; if (!t || t.width !== w || t.height !== h) { if (t) t.destroy(); t = this.targets[key] = make(); } return t; }
+  sized(key, w, h, make) { let t = this.targets[key]; if (!t || t.width !== w || t.height !== h) { if (t) this.drop(t); t = this.targets[key] = make(); } return t; }
 
   // the bytes of a finished picture (for tests and for saving a still)
   async pixels(tex, w, h) {
