@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, xcode-27, macos-latest]
+        runner: [macos-26, xcode-27]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     env: { TOKEN: "${{ github.token }}" }
@@ -32,6 +32,6 @@ jobs:
           let d = MTLCreateSystemDefaultDevice()!; print(d.name, "apple4", d.supportsFamily(.apple4), "apple5", d.supportsFamily(.apple5), "apple7", d.supportsFamily(.apple7), "mac2", d.supportsFamily(.mac2), "metal3", d.supportsFamily(.metal3), "memory", d.recommendedMaxWorkingSetSize / 1048576)
           X
           swift g.swift || true
-      - run: python3 check/run.py site results $(cat check/tasks-mac.txt)
+      - run: T=check/tasks-${{ matrix.runner }}.txt; [ -f $T ] || T=check/tasks-mac.txt; python3 check/run.py site results $(cat $T)
       - if: always()
         run: bash check/keep.sh results safari-results-${{ matrix.runner }}

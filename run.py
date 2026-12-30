@@ -30,8 +30,14 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send(200, open(f, 'rb').read(), TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0)); b = self.rfile.read(n); name = os.path.basename(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('name', ['x'])[0])
+        head = bytes(b[:60])
         if b.startswith(b'data:'): b = base64.b64decode(b.split(b',', 1)[1])
-        open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
+        open(os.path.join(OUT, name), 'wb').write(b); print('kept', name, n, len(b), head, flush=True); self.send(200, b'ok', 'text/plain')
+
+# a script that comes to a standstill tells after five minutes where it stands
+WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(300000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
+await Promise.race([(async () => { const a = new Uint8Array(await new Response(new Blob([new Uint8Array(100000)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); dec = a.length; })(), nap(6000)]);
+const pipes = []; if (hx.B) for (let k = 0; k < hx.B.Out[14]; k++) if (!P.pipe(hx.B, k).pipe) pipes.push(k); return { hung: true, loadtext: document.getElementById('loadtext').textContent, loading: hx.ui.loading, battle: hx.B && [hx.B.id, hx.B.frames, hx.B.waiting], gpu, dec, lost: P.lost, errors: P.errors, unpacking: P.hands && { workers: P.hands.all.map(w => w.busy), open: [...P.hands.jobs.values()].map(j => [j.f, j.n, j.how && Object.keys(j.how).join()]) }, files: [...P.files.keys()], pipes, log: hx.steady && hx.steady.log.slice(-5), seen: document.visibilityState }; });'''
 
 def wd(method, path, body=None, wait=60):
     r = urllib.request.Request(f'http://127.0.0.1:{WD}{path}', method=method, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
@@ -80,10 +86,10 @@ def main():
                 time.sleep(1)
             wd('POST', f'/session/{sid}/execute/sync', {'script': 'if (window.hx) { ' + open(os.path.join(HERE, 't/still.js')).read() + ' }', 'args': []})
             body = open(os.path.join(HERE, 't', script + '.js')).read()
-            res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + body + '\n})().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 920))
+            res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + WATCH + ' return Promise.race([watch, (async () => { ' + body + '\n})()]); })().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 920))
         except Exception as e: res = {'driver': str(e)[:800], 'before': res}
         try:
-            png = wd('GET', f'/session/{sid}/screenshot', wait=60); open(os.path.join(OUT, f'screen-{len(report)}.png'), 'wb').write(base64.b64decode(png)); wd('DELETE', f'/session/{sid}', wait=60)
+            subprocess.run(['screencapture', '-x', os.path.join(OUT, f'screen-{len(report)}.png')], timeout=30); wd('DELETE', f'/session/{sid}', wait=60)
         except Exception as e: print('at the end:', str(e)[:200], flush=True)
         report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
         json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1, ensure_ascii=False)
