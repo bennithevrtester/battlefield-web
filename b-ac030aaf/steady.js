@@ -5,7 +5,7 @@ const box = (s, k, v) => { try { if (v === undefined) return JSON.parse(s.getIte
 
 export class Steady {
   // o: detail() / setDetail(n) / soft(n) / state() / say(text) / build
-  constructor(o) { this.o = o; this.log = box(localStorage, 'hx.log') || []; this.best = box(localStorage, 'hx.best') || {}; this.gaps = []; this.work = []; this.gpu = 0; this.gpuWait = false; this.beat = 1000 / 90; this.quietUntil = 0; this.bad = 0; this.good = 0; this.cap = 3; this.soft = 1; this.beatAt = 0; this.saved = 0; this.stats = null; }
+  constructor(o) { this.o = o; this.log = box(localStorage, 'hx.log') || []; this.best = box(localStorage, 'hx.best') || {}; this.gaps = []; this.work = []; this.gpu = 0; this.gpuWait = false; this.beat = 1000 / 90; this.quietUntil = 0; this.bad = 0; this.good = 0; this.cap = 3; this.soft = 1; this.answers = 0; this.slowest = 0; this.beatAt = 0; this.saved = 0; this.stats = null; }
 
   // ---------------------------------------------------------------- what happened, for a look afterwards
   write(text) { const d = new Date(); this.log.push(`${d.getDate()}.${d.getMonth() + 1}. ${d.toTimeString().slice(0, 8)}  ${text}`); if (this.log.length > 160) this.log.splice(0, this.log.length - 160); box(localStorage, 'hx.log', this.log); }
@@ -19,10 +19,10 @@ export class Steady {
   }
   // the display's own beat is the pace most pictures keep; a picture is late if it takes half as long again
   sum(gaps, work) { const a = [...gaps].sort((x, y) => x - y), beat = Math.min(17, Math.max(6.5, a[Math.floor(a.length * .2)])); return { beat, fps: 1000 / mean(gaps), late: gaps.filter(x => x > beat * 1.5).length / gaps.length, worst: a[a.length - 1], work: mean(work), gpu: this.gpu }; }
-  sent(queue) { if (this.gpuWait) return; this.gpuWait = true; const t = this.gpuSince = clock(); queue.onSubmittedWorkDone().then(() => { this.gpuWait = false; const x = clock() - t; this.gpu = this.gpu ? this.gpu * .9 + x * .1 : x; }, () => { this.gpuWait = false; }); }
+  sent(queue) { if (this.gpuWait) return; this.gpuWait = true; const t = this.gpuSince = clock(); queue.onSubmittedWorkDone().then(() => { this.gpuWait = false; this.answers++; const x = clock() - t; this.slowest = Math.max(this.slowest, x); this.gpu = this.gpu ? this.gpu * .9 + x * .1 : x; }, () => { this.gpuWait = false; }); }
 
-  // no answer from the graphics for twelve seconds, although the page is in sight: they hang
-  stuck() { return this.gpuWait && clock() - this.gpuSince > 12000; }
+  // no answer from the graphics for a long time, although the page is in sight: they hang. (The first pictures of a battle may take long: everything new is only now carried over.)
+  stuck() { return this.gpuWait && clock() - this.gpuSince > (this.answers > 20 ? 20000 : 75000); }
 
   // ---------------------------------------------------------------- automatic detail: down at once when pictures come late, up only in the short darkness of a change of place
   judge(s, head) {          // (head: a headset runs at 90 and more; a flat screen at 60 is not slow)
@@ -38,7 +38,7 @@ export class Steady {
   // called in the darkness of a change of place
   up() { if (this.good < 6) return; this.good = 0; if (this.soft < 1) { this.soft = this.soft < .8 ? .82 : 1; this.o.soft(this.soft); this.write(`picture ${this.soft} times as fine again`); return; } const d = this.o.detail(); if (d < this.cap && d < 3) { this.o.setDetail(d + 1); this.write(`detail ${d} -> ${d + 1}: chip ${this.gpu.toFixed(1)} ms of ${this.beat.toFixed(1)}`); } }
   // another battle, another load: what a test has shown for it counts, otherwise the cap is lifted again
-  battle(id) { this.cap = this.best[id] ?? 3; this.good = this.bad = 0; this.told = false; this.calm(3000); if (this.soft < 1) { this.soft = 1; this.o.soft(1); } if (this.best[id] !== undefined) return this.best[id]; return null; }
+  battle(id) { this.answers = 0; this.slowest = 0; this.cap = this.best[id] ?? 3; this.good = this.bad = 0; this.told = false; this.calm(3000); if (this.soft < 1) { this.soft = 1; this.o.soft(1); } if (this.best[id] !== undefined) return this.best[id]; return null; }
 
   // ---------------------------------------------------------------- where one is, kept every two seconds: if the browser closes or loses the page, it opens again there
   keep(now) { if (now - this.saved < 2000) return; this.saved = now; const s = this.o.state(); if (s) box(sessionStorage, 'hx.alive', { ...s, at: Date.now() }); }

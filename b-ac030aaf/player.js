@@ -148,11 +148,10 @@ export class Player {
     for (const e of sig) {
       const b = prog.binds.find(x => x.b === e[0]); if (!b) continue;
       if (e[1] === 'storage') code = code.replace(new RegExp('(var ' + b.var + ' : texture_storage_\\w+)<[^>]*>'), `$1<${e[2]}, write>`);
-      else if (b.kind === 'tex' && e[3]) {          // a float map kept as two halves: every read gives their sum
-        const name = 'bf_whole' + (k++); head += `fn ${name}(v : vec4<f32>) -> vec4<f32> { return vec4<f32>(v.x + v.y, v.y, v.z, v.w); }\n`;
-        const re = new RegExp('texture(?:SampleLevel|SampleGrad|SampleBias|Sample|Load)\\(\\(' + b.var + '\\)', 'g'); const at = []; let m;
-        while ((m = re.exec(code))) at.push(m.index);
-        for (const i of at.reverse()) { let j = code.indexOf('(', i), d = 0; for (; j < code.length; j++) { if (code[j] === '(') d++; else if (code[j] === ')' && --d === 0) break; } code = code.slice(0, i) + name + '(' + code.slice(i, j + 1) + ')' + code.slice(j + 1); }
+      else if (b.kind === 'tex' && e[3] && new RegExp('\\bvar\\s+' + b.var + '\\b').test(code)) {          // The heights of the ground, kept as two halves whose sum is exact. A smoothed read is worked out here from four exact ones: Apple's chips give a smoothed half float back as a half float, and the ground would lie in steps.
+        const n = k++, V = b.var, at = (x, y) => `let v${x}${y} = textureLoad(${V}, clamp(i + vec2<i32>(${x}, ${y}), vec2<i32>(0), n - vec2<i32>(1)), 0);`; head += `fn bf_sum${n}(v : vec4<f32>) -> vec4<f32> { return vec4<f32>(v.x + v.y, v.y, v.z, v.w); }\nfn bf_whole${n}(uv : vec2<f32>) -> vec4<f32> { let n = vec2<i32>(textureDimensions(${V}, 0)); let p = uv * vec2<f32>(n) - vec2<f32>(0.5); let f = floor(p); let t = p - f; let i = vec2<i32>(f); ${at(0, 0)} ${at(1, 0)} ${at(0, 1)} ${at(1, 1)} return vec4<f32>(mix(mix(v00.x + v00.y, v10.x + v10.y, t.x), mix(v01.x + v01.y, v11.x + v11.y, t.x), t.y), 0.0, 0.0, 1.0); }\n`;
+        const re = new RegExp('texture(SampleLevel|SampleGrad|SampleBias|Sample|Load)\\(\\(' + V + '\\)', 'g'), hits = []; let m; while ((m = re.exec(code))) hits.push([m.index, m[1]]);
+        for (const [i, how] of hits.reverse()) { const cuts = []; let j = code.indexOf('(', i), d = 0; for (const from = j; j < code.length; j++) { const c = code[j]; if (c === '(') { if (++d === 1) cuts.push(j + 1); } else if (c === ')') { if (--d === 0) break; } else if (c === ',' && d === 1) cuts.push(j + 1); } const uv = how === 'Load' ? '' : code.slice(cuts[2], cuts[3] ? cuts[3] - 1 : j); code = code.slice(0, i) + (uv ? `bf_whole${n}(${uv})` : `bf_sum${n}(${code.slice(i, j + 1)})`) + code.slice(j + 1); }
       }
     }
     return head + code;
