@@ -82,7 +82,13 @@ export class Player {
   partsOf(d) { const S = this.index.starts, find = o => { let a = 0, b = S.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (S[m] <= o) a = m; else b = m - 1; } return a; }; return [find(d.o), find(d.o + d.z - 1)]; }
   async blob(d, how) { const u = await this.unpack(d, how); if (this.uses) { const [a, b] = this.partsOf(d); for (let i = a; i <= b; i++) { const n = (this.uses.get(i) || 0) - 1; this.uses.set(i, n); if (n <= 0) this.files.delete(i); } } return u; }
   // A battle is a few hundred pieces. Only some are unpacked at a time, otherwise a headset would hold everything twice for a moment.
-  async few(jobs, n) { let next = 0; await Promise.all([...Array(Math.min(n, jobs.length))].map(async () => { while (next < jobs.length) await jobs[next++](); })); }
+  // If nothing at all moves for forty seconds, the loading is given up (and tried once more by the page).
+  async few(jobs, n) {
+    let next = 0, bad = null, done = 0, seen = -1, still = 0, watch; const all = Promise.all([...Array(Math.min(n, jobs.length))].map(async () => { while (next < jobs.length && !bad) { try { await jobs[next++](); done++; } catch (e) { bad = bad || e; } } })), stop = new Promise((_, no) => { watch = setInterval(() => { const now = done * 1e10 + this.loaded; if (now !== seen) { seen = now; still = 0; } else if (++still >= 20) { bad = new Error('the loading came to a standstill at ' + done + ' of ' + jobs.length + ' pieces'); no(bad); } }, 2000); });
+    try { await Promise.race([all, stop]); } finally { clearInterval(watch); if (bad) for (const [k, e] of this.shared) if (!e.done) this.shared.delete(k); } if (bad) throw bad;
+  }
+  // what must not hold everything up for ever
+  within(p, ms) { return Promise.race([p.then(() => true), new Promise(r => setTimeout(() => r(false), ms))]); }
   async unpack(d, how) {
     const S = this.index.starts, [a, b] = this.partsOf(d), parts = await Promise.all([...Array(b - a + 1)].map((_, i) => this.part(a + i)));
     let z;
@@ -103,7 +109,7 @@ export class Player {
       }
       return this.fresh(t.name, t.format, t.w, t.h, t.d, t.dim, t.mips, data, !!t.split);
     };
-    e = { p: make(), stamp: this.stamp }; this.shared.set(key, e); return e.p;
+    e = { p: make(), stamp: this.stamp }; e.p.then(() => { e.done = true; }, () => { if (this.shared.get(key) === e) this.shared.delete(key); }); this.shared.set(key, e); return e.p;
   }
   fresh(name, format, w, h, d, dim, mips, data, split) {
     const dev = this.device, n = mips ? 1 + Math.floor(Math.log2(Math.max(w, h))) : 1, tex = dev.createTexture({ label: name, size: [w, h, d], dimension: dim === 2 ? '3d' : '2d', format, mipLevelCount: n, usage: TU.TEXTURE_BINDING | TU.COPY_DST | (n > 1 ? TU.RENDER_ATTACHMENT : 0) });
@@ -142,11 +148,10 @@ export class Player {
     for (const e of sig) {
       const b = prog.binds.find(x => x.b === e[0]); if (!b) continue;
       if (e[1] === 'storage') code = code.replace(new RegExp('(var ' + b.var + ' : texture_storage_\\w+)<[^>]*>'), `$1<${e[2]}, write>`);
-      else if (b.kind === 'tex' && e[3]) {          // a float map kept as two halves: every read gives their sum
-        const name = 'bf_whole' + (k++); head += `fn ${name}(v : vec4<f32>) -> vec4<f32> { return vec4<f32>(v.x + v.y, v.y, v.z, v.w); }\n`;
-        const re = new RegExp('texture(?:SampleLevel|SampleGrad|SampleBias|Sample|Load)\\(\\(' + b.var + '\\)', 'g'); const at = []; let m;
-        while ((m = re.exec(code))) at.push(m.index);
-        for (const i of at.reverse()) { let j = code.indexOf('(', i), d = 0; for (; j < code.length; j++) { if (code[j] === '(') d++; else if (code[j] === ')' && --d === 0) break; } code = code.slice(0, i) + name + '(' + code.slice(i, j + 1) + ')' + code.slice(j + 1); }
+      else if (b.kind === 'tex' && e[3] && new RegExp('\\bvar\\s+' + b.var + '\\b').test(code)) {          // The heights of the ground, kept as two halves whose sum is exact. A smoothed read is worked out here from four exact ones: Apple's chips give a smoothed half float back as a half float, and the ground would lie in steps.
+        const n = k++, V = b.var, at = (x, y) => `let v${x}${y} = textureLoad(${V}, clamp(i + vec2<i32>(${x}, ${y}), vec2<i32>(0), n - vec2<i32>(1)), 0);`; head += `fn bf_sum${n}(v : vec4<f32>) -> vec4<f32> { return vec4<f32>(v.x + v.y, v.y, v.z, v.w); }\nfn bf_whole${n}(uv : vec2<f32>) -> vec4<f32> { let n = vec2<i32>(textureDimensions(${V}, 0)); let p = uv * vec2<f32>(n) - vec2<f32>(0.5); let f = floor(p); let t = p - f; let i = vec2<i32>(f); ${at(0, 0)} ${at(1, 0)} ${at(0, 1)} ${at(1, 1)} return vec4<f32>(mix(mix(v00.x + v00.y, v10.x + v10.y, t.x), mix(v01.x + v01.y, v11.x + v11.y, t.x), t.y), 0.0, 0.0, 1.0); }\n`;
+        const re = new RegExp('texture(SampleLevel|SampleGrad|SampleBias|Sample|Load)\\(\\(' + V + '\\)', 'g'), hits = []; let m; while ((m = re.exec(code))) hits.push([m.index, m[1]]);
+        for (const [i, how] of hits.reverse()) { const cuts = []; let j = code.indexOf('(', i), d = 0; for (const from = j; j < code.length; j++) { const c = code[j]; if (c === '(') { if (++d === 1) cuts.push(j + 1); } else if (c === ')') { if (--d === 0) break; } else if (c === ',' && d === 1) cuts.push(j + 1); } const uv = how === 'Load' ? '' : code.slice(cuts[2], cuts[3] ? cuts[3] - 1 : j); code = code.slice(0, i) + (uv ? `bf_whole${n}(${uv})` : `bf_sum${n}(${code.slice(i, j + 1)})`) + code.slice(j + 1); }
       }
     }
     return head + code;
@@ -204,7 +209,7 @@ export class Player {
 
   // ------------------------------------------------------------------ a battle
   async open(id, progress, old) {
-    const dev = this.device, t0 = performance.now(), get = f => this.get('battles/' + f).then(r => r.json()), [m, about] = await Promise.all([get(id + '.json'), get(id + '.about.json')]); this.stamp++; this.files.clear();
+    const dev = this.device, t0 = performance.now(), get = f => this.get('battles/' + f).then(r => r.json()), [m, about] = await Promise.all([get(id + '.json'), get(id + '.about.json')]); this.stamp++; this.files.clear(); if (!this.hands.all.length && (this.crews = (this.crews || 0) + 1) < 4) this.hands = new Hands();          // (helpers that had stopped get successors)
     if (m.tex.some(t => t.levels) && !this.astc) throw new Error('The graphics of this device cannot read the compressed pictures (ASTC). The headsets can; so can most phones.');
     const B = { id, m, about, tex: new Map(), buf: new Map(), mesh: new Map(), groups: [], pipes: [], frames: 0 }, keys = [...m.tex.filter(t => !t.none && !t.rt).map(t => t.data.o + '|' + t.format), ...m.mesh.flatMap(q => [q.vb.o + '|' + U.VERTEX, q.ib.o + '|' + U.INDEX])];
     for (const k of keys) { const e = this.shared.get(k); if (e) e.stamp = this.stamp; } this.close(old);          // (what both battles use stays; everything else of the old one makes room before the new one comes)
@@ -215,7 +220,7 @@ export class Player {
     jobs.push(() => this.blob(m.small).then(d => { for (const [to, from, n] of m.seg) u8().set(d.subarray(from, from + n), m.base + to); })); jobs.push(() => this.blob(m.statics).then(d => u8().set(d, m.stat)));
     for (const [to, p, st] of m.big) jobs.push(() => this.blob(p, st ? { field: st } : null).then(d => u8().set(d, m.base + to)));
     for (const t of m.tex) jobs.push(() => this.picture(t).then(e => { if (e) B.tex.set(t.id, e); }));
-    const shape = (d, usage) => { const key = d.o + '|' + usage; let e = this.shared.get(key); if (!e) { e = { p: this.blob(d).then(a => { const g = dev.createBuffer({ size: Math.max(16, (a.length + 3) & ~3), usage: usage | U.COPY_DST, mappedAtCreation: true }); new Uint8Array(g.getMappedRange()).set(a); g.unmap(); return { tex: g }; }) }; this.shared.set(key, e); } e.stamp = this.stamp; return e.p; };
+    const shape = (d, usage) => { const key = d.o + '|' + usage; let e = this.shared.get(key); if (!e) { e = { p: this.blob(d).then(a => { const g = dev.createBuffer({ size: Math.max(16, (a.length + 3) & ~3), usage: usage | U.COPY_DST, mappedAtCreation: true }); new Uint8Array(g.getMappedRange()).set(a); g.unmap(); return { tex: g }; }) }; const mine = e; e.p.then(() => { mine.done = true; }, () => { if (this.shared.get(key) === mine) this.shared.delete(key); }); this.shared.set(key, e); } e.stamp = this.stamp; return e.p; };
     for (const q of m.mesh) jobs.push(() => Promise.all([shape(q.vb, U.VERTEX), shape(q.ib, U.INDEX)]).then(([a, b]) => B.mesh.set(q.id, { vb: a.tex, ib: b.tex })));
     await this.few(jobs, 6); this.uses = null; progress && progress('programs');
     const dv = new DataView(mem.buffer), top = (m.base + m.heap + 15) & ~15; dv.setUint32(B.X.heapTop.value, top, true); dv.setUint32(B.X.heapBase.value, top, true); dv.setUint32(B.X.heapEnd.value, pages * 65536, true); this.look(B); B.X.Wake();
@@ -228,8 +233,8 @@ export class Player {
   forget(B, kind, id) { for (let g = 0; g < B.groups.length; g++) { if (!B.groups[g]) continue; const a = B.GO[g], n = B.GP[a + 1]; for (let i = 0; i < n; i += 4) if ((kind === 3 ? B.GP[a + 3 + i] === 3 : B.GP[a + 3 + i] < 2) && B.GP[a + 4 + i] === id) { B.groups[g] = undefined; break; } } }
   computed(g) { const prog = g.prog, key = 'c' + prog.code[0].o + JSON.stringify(g.sig); let p = this.pipeCache.get(key); if (!p) { p = { pipe: null }; this.pipeCache.set(key, p); p.ready = this.module(prog, 0, g.sig).then(mod => this.device.createComputePipelineAsync({ label: prog.name + ' ' + prog.mode, layout: this.layoutOf(prog, g.sig, true).pl, compute: { module: mod, entryPoint: prog.entries[0] } })).then(x => { p.pipe = x; }).catch(e => { this.errors.push(prog.name + ' ' + prog.mode + ': ' + e.message); }); } return p; }
   // every program the battle is known to use, before the first picture is shown (what is computed must not miss its first turn)
-  async ready(B) { this.step(B, { eye: B.eye0 || [0, 100, 0], q: [0, 0, 0, 1], scale: 1, fov: 70, aspect: 1.5, near: 0.06, far: 48000 }, 0.001); const all = []; for (let p = 0; p < B.Out[14]; p++) all.push(this.pipe(B, p).ready); for (let g = 0; g < B.Out[12]; g++) if (this.progs[B.GP[B.GO[g]]].entries.length === 1) all.push(this.computed(this.group(B, g)).ready); await Promise.all(all); B.jumped = true; }
-  close(B) { if (!B) return; for (const g of B.buf.values()) g.destroy(); for (const t of B.tex.values()) if (t.own) t.tex.destroy(); for (const m of B.mesh.values()) if (m.own) { m.vb.destroy(); m.ib.destroy(); } if (B.values) B.values.destroy(); for (const [k, e] of this.shared) if (e.stamp !== this.stamp) { this.shared.delete(k); e.p.then(x => x && x.tex.destroy()); } }
+  async ready(B) { this.step(B, { eye: B.eye0 || [0, 100, 0], q: [0, 0, 0, 1], scale: 1, fov: 70, aspect: 1.5, near: 0.06, far: 48000 }, 0.001); const all = []; for (let p = 0; p < B.Out[14]; p++) all.push(this.pipe(B, p).ready); for (let g = 0; g < B.Out[12]; g++) if (this.progs[B.GP[B.GO[g]]].entries.length === 1) all.push(this.computed(this.group(B, g)).ready); if (!await this.within(Promise.all(all), 60000)) this.late = 'some drawing programs took more than a minute'; B.jumped = true; }
+  close(B) { if (!B) return; for (const g of B.buf.values()) g.destroy(); for (const t of B.tex.values()) if (t.own) t.tex.destroy(); for (const m of B.mesh.values()) if (m.own) { m.vb.destroy(); m.ib.destroy(); } if (B.values) B.values.destroy(); for (const [k, e] of this.shared) if (e.stamp !== this.stamp) { this.shared.delete(k); e.p.then(x => x && x.tex.destroy(), () => {}); } }
 
   // ------------------------------------------------------------------ one step of the battle. v: eye, q (which way), scale, fov, aspect, near, far; lens: both eyes' lenses of a headset
   step(B, v, dt) {

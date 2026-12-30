@@ -40,7 +40,7 @@ export class Panel {
 @group(0) @binding(0) var<uniform> b : B; @group(0) @binding(1) var t : texture_2d<f32>; @group(0) @binding(2) var s : sampler;
 struct O { @builtin(position) p : vec4<f32>, @location(0) uv : vec2<f32> };
 @vertex fn vs(@builtin(vertex_index) i : u32) -> O { let q = vec2<f32>(f32(i & 1u), f32((i >> 1u) & 1u)); let w = vec4<f32>(b.c.xyz + b.r.xyz * (q.x - 0.5) + b.u.xyz * (q.y - 0.5), 1.0); var o : O; o.p = vec4<f32>(dot(b.r0, w), dot(b.r1, w), dot(b.r2, w), dot(b.r3, w)); o.uv = vec2<f32>(q.x, 1.0 - q.y); return o; }
-@fragment fn fs(i : O) -> @location(0) vec4<f32> { let c = textureSample(t, s, i.uv); return vec4<f32>(c.rgb * c.a, c.a) * b.c.w; }`, mod = dev.createShaderModule({ code });
+@fragment fn fs(i : O) -> @location(0) vec4<f32> { let c = textureSample(t, s, i.uv); if (c.a < 0.01) { discard; } return vec4<f32>(c.rgb * c.a, c.a) * b.c.w; }`, mod = dev.createShaderModule({ code });
       p = dev.createRenderPipeline({ layout: 'auto', vertex: { module: mod, entryPoint: 'vs' }, fragment: { module: mod, entryPoint: 'fs', targets: [{ format: P.colorFormat, writeMask: 7, blend: { color: { srcFactor: kind === 'fade' ? 'src-alpha' : 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } } }] }, primitive: { topology: kind === 'fade' ? 'triangle-list' : 'triangle-strip', cullMode: 'none' }, depthStencil: { format: P.depthFormat, depthWriteEnabled: kind !== 'fade', depthCompare: 'always' }, multisample: { count: P.samples } });
       p.smp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 4 }); p.bufs = []; p.groups = []; this.pipes.set(key, p);
     }
