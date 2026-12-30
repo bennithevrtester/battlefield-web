@@ -1,1 +1,6 @@
 probe
+round,3;live
+calls,koeniggraetz,vienna1683,waterloo;mock;&mw=900
+round,2;live
+tour,vienna1683
+tour,leuthen

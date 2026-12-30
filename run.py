@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """The page in real Safari on a hosted Mac: starts a small server, lets safaridriver open the page and runs the test scripts in it.
 run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;live][;query]   (mock: with a made-up headset; live: the page draws by itself, otherwise the script moves it on)"""
-import base64, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, urllib.error, subprocess
+import base64, http.server, json, os, struct, sys, threading, time, zlib, urllib.parse, urllib.request, urllib.error, subprocess
 SITE, OUT, TASKS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
 HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
 os.makedirs(OUT, exist_ok=True)
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.wasm': 'application/wasm', '.m4a': 'audio/mp4', '.flac': 'audio/flac', '.webp': 'image/webp'}
+
+def png(w, h, a):
+    rows = b''.join(b'\0' + a[y * w * 4:(y + 1) * w * 4] for y in range(h)); piece = lambda k, d: struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d))
+    return b'\x89PNG\r\n\x1a\n' + piece(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + piece(b'IDAT', zlib.compress(rows, 6)) + piece(b'IEND', b'')
 
 class Quiet(http.server.ThreadingHTTPServer):
     daemon_threads = True
@@ -35,12 +39,12 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send(200, open(f, 'rb').read(), TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0)); b = self.rfile.read(n); name = os.path.basename(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('name', ['x'])[0])
-        head = bytes(b[:60])
+        if b.startswith(b'raw:'): _, w, h, x = b.split(b':', 3); b = png(int(w), int(h), base64.b64decode(x))
         if b.startswith(b'data:'): b = base64.b64decode(b.split(b',', 1)[1])
-        open(os.path.join(OUT, name), 'wb').write(b); print('kept', name, n, len(b), head, flush=True); self.send(200, b'ok', 'text/plain')
+        open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
 
-# a script that comes to a standstill tells after five minutes where it stands
-WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(300000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
+# a script that comes to a standstill tells after fourteen minutes where it stands
+WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(840000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
 await Promise.race([(async () => { const a = new Uint8Array(await new Response(new Blob([new Uint8Array(100000)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); dec = a.length; })(), nap(6000)]);
 const pipes = []; if (hx.B) for (let k = 0; k < hx.B.Out[14]; k++) if (!P.pipe(hx.B, k).pipe) pipes.push(k); return { hung: true, loadtext: document.getElementById('loadtext').textContent, loading: hx.ui.loading, battle: hx.B && [hx.B.id, hx.B.frames, hx.B.waiting], gpu, dec, lost: P.lost, errors: P.errors, unpacking: P.hands && { workers: P.hands.all.map(w => w.busy), open: [...P.hands.jobs.values()].map(j => [j.f, j.n, j.how && Object.keys(j.how).join()]) }, files: [...P.files.keys()], pipes, log: hx.steady && hx.steady.log.slice(-5), seen: document.visibilityState }; });'''
 
@@ -78,15 +82,18 @@ def main():
         try:
             if wd('GET', '/status', wait=5).get('ready'): break
         except Exception: time.sleep(1)
-    # first of all: what can be seen
-    for n, path in enumerate(('plain.html', 'gpuonly.html', 'nogpu.html', 'index.html', 'index.html?test=1')):
-        try:
-            sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; wd('POST', f'/session/{sid}/window/rect', {'x': 0, 'y': 30, 'width': 1000, 'height': 700}); wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{path}'}, 150); time.sleep(9)
-            two = wd('POST', f'/session/{sid}/execute/sync', {'script': 'const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g && g.fillRect(3, 3, 9, 9); return [c.toDataURL().length, !!g, innerWidth, innerHeight, document.visibilityState, (document.querySelector("h1") || document.body).getBoundingClientRect().width, window.ran, !!window.hx]', 'args': []}); print('seen', path, two, flush=True)
-            subprocess.run(['screencapture', '-x', os.path.join(OUT, f'seen-{n}.png')], timeout=30); png = wd('GET', f'/session/{sid}/screenshot', wait=60); open(os.path.join(OUT, f'driver-{n}.png'), 'wb').write(base64.b64decode(png)); wd('DELETE', f'/session/{sid}', wait=60)
-        except Exception as e: print('seen', path, str(e)[:300], flush=True)
+    top = {}
+    def watch():
+        while True:
+            try:
+                for l in subprocess.run(['ps', 'axo', 'rss=,comm='], capture_output=True, text=True, timeout=20).stdout.splitlines():
+                    kb, name = l.strip().split(None, 1); k = 'graphics' if 'WebKit.GPU' in name else 'page' if 'WebKit.WebContent' in name else None
+                    if k: top[k] = max(top.get(k, 0), int(kb) // 1024)
+            except Exception: pass
+            time.sleep(2)
+    threading.Thread(target=watch, daemon=True).start()
     for task in TASKS:
-        parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
+        top.clear(); parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
         try:
             for k in range(3):
                 try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
@@ -103,7 +110,7 @@ def main():
         try:
             subprocess.run(['screencapture', '-x', os.path.join(OUT, f'screen-{len(report)}.png')], timeout=30); wd('DELETE', f'/session/{sid}', wait=60)
         except Exception as e: print('at the end:', str(e)[:200], flush=True)
-        report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
+        report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'most_MB': dict(top), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
         json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1, ensure_ascii=False)
     drv.terminate()
 main()
