@@ -1,1 +1,3 @@
-round,6;live
+round,7;live
+tour2,waterloo,trafalgar+thermopylae
+xr2,trafalgar,hastings;mock

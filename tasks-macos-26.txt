@@ -1,0 +1,3 @@
+round,8;live
+tour2,trafalgar,koeniggraetz
+tour2,koeniggraetz,leuthen+hastings

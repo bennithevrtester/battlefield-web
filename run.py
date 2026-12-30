@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The page in real Safari on a hosted Mac: starts a small server, lets safaridriver open the page and runs the test scripts in it.
 run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;live][;query]   (mock: with a made-up headset; live: the page draws by itself, otherwise the script moves it on)"""
-import base64, http.server, json, os, struct, sys, threading, time, zlib, urllib.parse, urllib.request, urllib.error, subprocess
+import base64, http.server, json, os, re, struct, sys, threading, time, zlib, urllib.parse, urllib.request, urllib.error, subprocess
 SITE, OUT, TASKS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
 HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
 os.makedirs(OUT, exist_ok=True)
@@ -82,18 +82,29 @@ def main():
         try:
             if wd('GET', '/status', wait=5).get('ready'): break
         except Exception: time.sleep(1)
-    top = {}
+    top, course, begun = {}, [], [time.time()]
+    # What the Mac counts against a process is its footprint (what WebKit's own limit looks at), not only what lies in the memory chips at the moment.
+    def size(t): n = re.match(r'([\d.]+)([BKMG])', t); return 0 if not n else float(n[1]) * {'B': 1e-6, 'K': 1 / 1024, 'M': 1, 'G': 1024}[n[2]]
     def watch():
+        turn = 0
         while True:
             try:
-                for l in subprocess.run(['ps', 'axo', 'rss=,comm='], capture_output=True, text=True, timeout=20).stdout.splitlines():
-                    kb, name = l.strip().split(None, 1); k = 'graphics' if 'WebKit.GPU' in name else 'page' if 'WebKit.WebContent' in name else None
-                    if k: top[k] = max(top.get(k, 0), int(kb) // 1024)
-            except Exception: pass
+                who = {}
+                for l in subprocess.run(['ps', 'axo', 'pid=,rss=,comm='], capture_output=True, text=True, timeout=20).stdout.splitlines():
+                    pid, kb, name = l.strip().split(None, 2); k = 'graphics' if 'WebKit.GPU' in name else 'page' if 'WebKit.WebContent' in name else None
+                    if k: who[pid] = k; top[k] = max(top.get(k, 0), int(kb) // 1024)
+                now = {}
+                for l in subprocess.run(['top', '-l', '1', '-o', 'mem', '-n', '40', '-stats', 'pid,mem,command'], capture_output=True, text=True, timeout=20).stdout.splitlines():
+                    w = l.split()
+                    if len(w) > 2 and w[0].rstrip('*+-') in who: k = who[w[0].rstrip('*+-')]; now[k] = max(now.get(k, 0), round(size(w[1])))
+                for k, v in now.items(): top[k + ' counted'] = max(top.get(k + ' counted', 0), v)
+                if turn % 4 == 0 and now: course.append([round(time.time() - begun[0]), now.get('page', 0), now.get('graphics', 0)])
+                turn += 1
+            except Exception as e: top['fault'] = str(e)[:200]
             time.sleep(2)
     threading.Thread(target=watch, daemon=True).start()
     for task in TASKS:
-        top.clear(); parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
+        top.clear(); course.clear(); begun[0] = time.time(); parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
         try:
             for k in range(3):
                 try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
@@ -114,7 +125,7 @@ def main():
         try:
             subprocess.run(['screencapture', '-x', os.path.join(OUT, f'screen-{len(report)}.png')], timeout=30); wd('DELETE', f'/session/{sid}', wait=60)
         except Exception as e: print('at the end:', str(e)[:200], flush=True)
-        report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'most_MB': dict(top), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
+        report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'most_MB': dict(top), 'course_s_page_graphics': ' '.join('/'.join(map(str, c)) for c in course), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
         json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1, ensure_ascii=False)
     drv.terminate()
 main()
