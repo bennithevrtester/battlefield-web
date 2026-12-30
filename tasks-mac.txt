@@ -1,3 +1,1 @@
-round,5;live
-tour,thermopylae
-round,5;live
+round,8;live

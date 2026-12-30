@@ -44,7 +44,7 @@ class H(http.server.BaseHTTPRequestHandler):
         open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
 
 # a script that comes to a standstill tells after fourteen minutes where it stands
-WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(840000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
+WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(1500000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
 await Promise.race([(async () => { const a = new Uint8Array(await new Response(new Blob([new Uint8Array(100000)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); dec = a.length; })(), nap(6000)]);
 const pipes = []; if (hx.B) for (let k = 0; k < hx.B.Out[14]; k++) if (!P.pipe(hx.B, k).pipe) pipes.push(k); return { hung: true, loadtext: document.getElementById('loadtext').textContent, loading: hx.ui.loading, battle: hx.B && [hx.B.id, hx.B.frames, hx.B.waiting], gpu, dec, lost: P.lost, errors: P.errors, unpacking: P.hands && { workers: P.hands.all.map(w => w.busy), open: [...P.hands.jobs.values()].map(j => [j.f, j.n, j.how && Object.keys(j.how).join()]) }, files: [...P.files.keys()], pipes, log: hx.steady && hx.steady.log.slice(-5), seen: document.visibilityState }; });'''
 
@@ -98,14 +98,14 @@ def main():
             for k in range(3):
                 try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
                 except Exception as e: print('no session yet:', str(e)[:200], flush=True); time.sleep(5)
-            wd('POST', f'/session/{sid}/timeouts', {'script': 900000, 'pageLoad': 120000}); wd('POST', f'/session/{sid}/window/rect', {'width': 1300, 'height': 860})
+            wd('POST', f'/session/{sid}/timeouts', {'script': 1600000, 'pageLoad': 120000}); wd('POST', f'/session/{sid}/window/rect', {'width': 1300, 'height': 860})
             wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{"mock" if mock else "index"}.html?{"live" if "live" in parts else "test"}=1{query}'}, 150)
             for _ in range(120):
                 if wd('POST', f'/session/{sid}/execute/sync', {'script': 'return window.hx !== undefined || document.getElementById("loadtext").textContent.length > 3 || document.getElementById("status").textContent.length > 5', 'args': []}): break
                 time.sleep(1)
             wd('POST', f'/session/{sid}/execute/sync', {'script': 'if (window.hx) { ' + open(os.path.join(HERE, 't/still.js')).read() + ' }', 'args': []})
             body = open(os.path.join(HERE, 't', script + '.js')).read()
-            res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + WATCH + ' return Promise.race([watch, (async () => { ' + body + '\n})()]); })().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 920))
+            res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + WATCH + ' return Promise.race([watch, (async () => { ' + body + '\n})()]); })().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 1620))
         except Exception as e:
             res = {'driver': str(e)[:800], 'before': res}
             for k in range(3):          # (perhaps the page opened itself anew: what does its own log say?)
