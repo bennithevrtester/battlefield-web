@@ -1,5 +1,5 @@
-# run 1: the first time the page is on the web (30 December 2026)
+# run 2: the version with one memory for all battles, build f8e9ad88 (30 December 2026, 23:28)
 at:https://bennithevrtester.github.io/battlefield-web/
 round,1;live
-tour,waterloo
-round,1,trafalgar,koeniggraetz,vienna1683;live
+tour,trafalgar
+tour,vienna1683
