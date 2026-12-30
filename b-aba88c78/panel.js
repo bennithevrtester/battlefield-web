@@ -2,14 +2,14 @@
 'use strict';
 const FONT = '-apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif', INK = '#f5eddc', SOFT = '#cdbd9c', GOLD = '#e8b54a', W = 1400;
 export class Panel {
-  constructor(player) { this.player = player; this.w = W; this.h = 1240; this.canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(this.w, this.h) : Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }); this.g = this.canvas.getContext('2d'); this.pipes = new Map(); this.key = ''; this.spots = []; this.c = [0, 0, 0]; this.r = [1, 0, 0]; this.u = [0, 1, 0]; this.width = 0.9; this.alpha = 0; }
+  constructor(player) { this.player = player; this.w = W; this.h = 1240; this.canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(this.w, this.h) : Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }); this.g = this.canvas.getContext('2d'); this.pipes = new Map(); this.key = ''; this.spots = []; this.c = [0, 0, 0]; this.r = [1, 0, 0]; this.u = [0, 1, 0]; this.width = 0.9; this.alpha = 0; this.cost = 0; this.slow = 0; }
   // centre, right and up in the headset's own metres
   place(c, r, u, width) { this.c = c; this.r = r; this.u = u; this.width = width; }
   box(x, y, w, h, r) { const g = this.g; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   wrap(t, width) { const g = this.g, out = []; for (const para of t.split('\n')) { let line = ''; for (const word of para.split(' ')) { const n = line ? line + ' ' + word : word; if (g.measureText(n).width > width && line) { out.push(line); line = word; } else line = n; } out.push(line); } return out; }
   // rows: { title, side } | { text, small, most } | { bar, marks, now } | [ buttons { label, sub, on, off, act, wide } ]
   show(rows, pressed) {
-    const key = JSON.stringify(rows, (k, v) => typeof v === 'function' || k === 'picture' ? undefined : v) + (pressed || ''); if (key === this.key) return; this.key = key; const g = this.g, M = 44, w = this.w; this.spots = [];
+    const key = JSON.stringify(rows, (k, v) => typeof v === 'function' || k === 'picture' ? undefined : k === 'now' ? Math.round(v * 400) : v) + (pressed || ''); if (key === this.key) return; this.key = key; const begun = performance.now(), g = this.g, M = 44, w = this.w; this.spots = [];
     let y = 34; const later = []; g.clearRect(0, 0, w, this.h); g.textBaseline = 'alphabetic';
     for (const row of rows) {
       if (row.title !== undefined) { later.push([y, yy => { g.textAlign = 'left'; g.font = '600 50px ' + FONT; g.fillStyle = INK; g.fillText(row.title, M, yy + 50, w - 2 * M - 330); if (row.side) { g.textAlign = 'right'; g.font = '600 46px ' + FONT; g.fillStyle = GOLD; g.fillText(row.side, w - M, yy + 49, 330); } }]); y += 74; }
@@ -20,7 +20,12 @@ export class Panel {
       else { const n = row.reduce((a, b) => a + (b.wide || 1), 0), gap = 16, unit = (w - 2 * M - gap * (row.length - 1)) / n, tall = row.some(b => b.sub) ? 106 : 88; let x = M; for (const b of row) { const bw = unit * (b.wide || 1), bx = x, by = y; later.push([y, at => { this.box(bx, at, bw, tall, 20); g.fillStyle = pressed === b.label ? GOLD : b.on ? 'rgba(232,181,74,.30)' : 'rgba(255,240,210,.12)'; g.fill(); if (b.on) { g.strokeStyle = GOLD; g.lineWidth = 3; g.stroke(); } g.globalAlpha = b.off ? .35 : 1; g.textAlign = 'center'; g.fillStyle = pressed === b.label ? '#1c1408' : INK; g.font = '600 36px ' + FONT; g.fillText(b.label, bx + bw / 2, at + (b.sub ? 45 : 57), bw - 24); if (b.sub) { g.font = '28px ' + FONT; g.fillStyle = pressed === b.label ? '#1c1408' : SOFT; g.fillText(b.sub, bx + bw / 2, at + 84, bw - 24); } g.globalAlpha = 1; }]); if (!b.off && b.act) this.spots.push({ x: bx, y: by, w: bw, h: tall, act: b.act, label: b.label }); x += bw + gap; } y += tall + 16; }
     }
     const need = Math.min(this.h, y + 22); this.used = need; g.fillStyle = 'rgba(24, 20, 16, .88)'; this.box(0, 0, w, need, 40); g.fill(); g.strokeStyle = 'rgba(255,240,210,.18)'; g.lineWidth = 2; g.stroke(); for (const [at, f] of later) f(at);
-    const dev = this.player.device; if (!this.tex) { this.tex = dev.createTexture({ size: [this.w, this.h], format: 'rgba8unorm-srgb', mipLevelCount: 3, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT }); } dev.queue.copyExternalImageToTexture({ source: this.canvas }, { texture: this.tex, premultipliedAlpha: true }, [this.w, this.h]); this.player.makeMips(this.tex, 'rgba8unorm-srgb', 1, 3);
+    const dev = this.player.device; if (!this.tex) { this.tex = dev.createTexture({ size: [this.w, this.h], format: 'rgba8unorm-srgb', mipLevelCount: 3, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT }); } this.send(dev); this.player.makeMips(this.tex, 'rgba8unorm-srgb', 1, 3); this.cost = this.cost * .7 + (performance.now() - begun) * .3;
+  }
+  // From the sheet to the chip. Some browsers are slow at taking a canvas over (Safari before 27.3): where that shows, the points are handed over one by one, from a sheet kept in the processor's own memory.
+  send(dev) {
+    const t0 = performance.now(); if (this.plain) { dev.queue.writeTexture({ texture: this.tex }, this.g.getImageData(0, 0, this.w, this.h).data, { bytesPerRow: this.w * 4, rowsPerImage: this.h }, [this.w, this.h]); return; }
+    dev.queue.copyExternalImageToTexture({ source: this.canvas }, { texture: this.tex, premultipliedAlpha: false }, [this.w, this.h]); if (performance.now() - t0 > 4 && ++this.slow > 2) { this.plain = true; this.canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(this.w, this.h) : Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }); this.g = this.canvas.getContext('2d', { willReadFrequently: true }); this.key = ''; }
   }
   // a ray in the headset's metres -> the spot it meets: { spot, share } or true for the empty board, null beside it
   hit(o, d) {
@@ -35,8 +40,8 @@ export class Panel {
 @group(0) @binding(0) var<uniform> b : B; @group(0) @binding(1) var t : texture_2d<f32>; @group(0) @binding(2) var s : sampler;
 struct O { @builtin(position) p : vec4<f32>, @location(0) uv : vec2<f32> };
 @vertex fn vs(@builtin(vertex_index) i : u32) -> O { let q = vec2<f32>(f32(i & 1u), f32((i >> 1u) & 1u)); let w = vec4<f32>(b.c.xyz + b.r.xyz * (q.x - 0.5) + b.u.xyz * (q.y - 0.5), 1.0); var o : O; o.p = vec4<f32>(dot(b.r0, w), dot(b.r1, w), dot(b.r2, w), dot(b.r3, w)); o.uv = vec2<f32>(q.x, 1.0 - q.y); return o; }
-@fragment fn fs(i : O) -> @location(0) vec4<f32> { return textureSample(t, s, i.uv) * b.c.w; }`, mod = dev.createShaderModule({ code });
-      p = dev.createRenderPipeline({ layout: 'auto', vertex: { module: mod, entryPoint: 'vs' }, fragment: { module: mod, entryPoint: 'fs', targets: [{ format: P.colorFormat, blend: { color: { srcFactor: kind === 'fade' ? 'src-alpha' : 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } } }] }, primitive: { topology: kind === 'fade' ? 'triangle-list' : 'triangle-strip', cullMode: 'none' }, depthStencil: { format: P.depthFormat, depthWriteEnabled: false, depthCompare: 'always' }, multisample: { count: P.samples } });
+@fragment fn fs(i : O) -> @location(0) vec4<f32> { let c = textureSample(t, s, i.uv); return vec4<f32>(c.rgb * c.a, c.a) * b.c.w; }`, mod = dev.createShaderModule({ code });
+      p = dev.createRenderPipeline({ layout: 'auto', vertex: { module: mod, entryPoint: 'vs' }, fragment: { module: mod, entryPoint: 'fs', targets: [{ format: P.colorFormat, writeMask: 7, blend: { color: { srcFactor: kind === 'fade' ? 'src-alpha' : 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } } }] }, primitive: { topology: kind === 'fade' ? 'triangle-list' : 'triangle-strip', cullMode: 'none' }, depthStencil: { format: P.depthFormat, depthWriteEnabled: kind !== 'fade', depthCompare: 'always' }, multisample: { count: P.samples } });
       p.smp = dev.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear', maxAnisotropy: 4 }); p.bufs = []; p.groups = []; this.pipes.set(key, p);
     }
     return p;
