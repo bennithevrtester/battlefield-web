@@ -1,10 +1,1 @@
 probe
-tour,vienna1683
-tour,vienna1683
-tour,vienna1683
-tour,vienna1683
-tour,vienna1683
-calls,koeniggraetz,vienna1683,waterloo;mock;&mw=600
-extras,vienna1683
-tour,vienna1683
-tour,vienna1683

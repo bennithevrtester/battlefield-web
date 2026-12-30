@@ -23,6 +23,11 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/': p = '/index.html'
         if p == '/auto.html':
             s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read(); s = s.replace('<head>', '<head>\n<script src="/_t/mockxr.js"></script>', 1) if 'mock=1' in u.query else s; return self.send(200, s.replace('</body>', '<script src="/_t/auto.js"></script>\n</body>').encode(), TYPES['.html'])
+        if p in ('/plain.html', '/nogpu.html', '/gpuonly.html'):          # (what of the page can be seen at all: a plain page, ours without WebGPU, a plain one with a WebGPU device and canvas)
+            s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read()
+            if p == '/nogpu.html': s = s.replace('<head>', '<head>\n<script>Object.defineProperty(navigator, "gpu", { configurable: true, value: undefined });</script>', 1)
+            else: s = '<!DOCTYPE html><body style="background:#224;color:#fff;font:40px sans-serif">A plain page<div style="position:fixed;right:20px;top:20px;background:#a40;padding:20px">fixed</div>' + ('' if p == '/plain.html' else '<canvas id="c" width="300" height="200"></canvas><script type="module">const a = await navigator.gpu.requestAdapter(), d = await a.requestDevice(), x = document.getElementById("c").getContext("webgpu"); x.configure({ device: d, format: navigator.gpu.getPreferredCanvasFormat() }); const go = () => { const e = d.createCommandEncoder(); e.beginRenderPass({ colorAttachments: [{ view: x.getCurrentTexture().createView(), loadOp: "clear", storeOp: "store", clearValue: [0, .6, 0, 1] }] }).end(); d.queue.submit([e.finish()]); requestAnimationFrame(go); }; go(); window.ran = true;</script>')
+            return self.send(200, s.encode(), TYPES['.html'])
         if p == '/mock.html':
             s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read().replace('<head>', '<head>\n<script src="/_t/mockxr.js"></script>', 1); return self.send(200, s.encode(), TYPES['.html'])
         f = os.path.normpath(os.path.join(HERE, 't', p[4:]) if p.startswith('/_t/') else SITE + p)
@@ -73,6 +78,13 @@ def main():
         try:
             if wd('GET', '/status', wait=5).get('ready'): break
         except Exception: time.sleep(1)
+    # first of all: what can be seen
+    for n, path in enumerate(('plain.html', 'gpuonly.html', 'nogpu.html', 'index.html', 'index.html?test=1')):
+        try:
+            sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; wd('POST', f'/session/{sid}/window/rect', {'x': 0, 'y': 30, 'width': 1000, 'height': 700}); wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{path}'}, 150); time.sleep(9)
+            two = wd('POST', f'/session/{sid}/execute/sync', {'script': 'const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g && g.fillRect(3, 3, 9, 9); return [c.toDataURL().length, !!g, innerWidth, innerHeight, document.visibilityState, (document.querySelector("h1") || document.body).getBoundingClientRect().width, window.ran, !!window.hx]', 'args': []}); print('seen', path, two, flush=True)
+            subprocess.run(['screencapture', '-x', os.path.join(OUT, f'seen-{n}.png')], timeout=30); png = wd('GET', f'/session/{sid}/screenshot', wait=60); open(os.path.join(OUT, f'driver-{n}.png'), 'wb').write(base64.b64decode(png)); wd('DELETE', f'/session/{sid}', wait=60)
+        except Exception as e: print('seen', path, str(e)[:300], flush=True)
     for task in TASKS:
         parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
         try:

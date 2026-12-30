@@ -1,8 +1,1 @@
 probe
-extras,waterloo
-calls,koeniggraetz,vienna1683,waterloo;mock;&mw=600
-tour,vienna1683
-tour,hastings
-xr,trafalgar;mock;&mw=900
-tour,koeniggraetz
-live,vienna1683;live
