@@ -1,0 +1,42 @@
+name: Safari check
+# Opens the page in Apple's own Safari on a hosted Mac, and in the Vision Pro simulator, and keeps what they answer.
+on:
+  push:
+    branches: [safari-check]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: safari-check
+  cancel-in-progress: true
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    env: { TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: check, persist-credentials: false }
+      - uses: actions/checkout@v6
+        with: { ref: main, path: site, persist-credentials: false }
+      - run: |
+          sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString; system_profiler SPDisplaysDataType | head -20; sudo safaridriver --enable
+      - run: python3 check/run.py site results $(cat check/tasks-mac.txt)
+      - if: always()
+        run: bash check/keep.sh results safari-results-${{ matrix.runner }}
+  vision:
+    runs-on: xcode-27
+    timeout-minutes: 50
+    env: { TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: check, persist-credentials: false }
+      - uses: actions/checkout@v6
+        with: { ref: main, path: site, persist-credentials: false }
+      - run: xcodebuild -version; xcrun simctl list runtimes; python3 check/run.py site results vision $(cat check/tasks-vision.txt) 2>&1 | tee vision.log; cp vision.log results/
+      - if: always()
+        run: bash check/keep.sh results safari-results-vision

@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""The page in real Safari on a hosted Mac: starts a small server, lets safaridriver open the page and runs the test scripts in it.
+run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;query]"""
+import base64, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, urllib.error, subprocess
+SITE, OUT, TASKS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
+HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
+os.makedirs(OUT, exist_ok=True)
+TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.wasm': 'application/wasm', '.m4a': 'audio/mp4', '.flac': 'audio/flac', '.webp': 'image/webp'}
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a): pass
+    def send(self, code, body, kind='application/octet-stream'):
+        self.send_response(code); self.send_header('Content-Type', kind); self.send_header('Content-Length', str(len(body))); self.send_header('Cache-Control', 'no-store'); self.end_headers()
+        try: self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError): pass
+    def do_GET(self):
+        u = urllib.parse.urlparse(self.path); p = urllib.parse.unquote(u.path)
+        if p == '/': p = '/index.html'
+        if p == '/auto.html':
+            s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read(); s = s.replace('<head>', '<head>\n<script src="/_t/mockxr.js"></script>', 1) if 'mock=1' in u.query else s; return self.send(200, s.replace('</body>', '<script src="/_t/auto.js"></script>\n</body>').encode(), TYPES['.html'])
+        if p == '/mock.html':
+            s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read().replace('<head>', '<head>\n<script src="/_t/mockxr.js"></script>', 1); return self.send(200, s.encode(), TYPES['.html'])
+        f = os.path.normpath(os.path.join(HERE, 't', p[4:]) if p.startswith('/_t/') else SITE + p)
+        if not (f.startswith(SITE) or f.startswith(HERE)) or not os.path.isfile(f): return self.send(404, b'')
+        self.send(200, open(f, 'rb').read(), TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length', 0)); b = self.rfile.read(n); name = os.path.basename(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('name', ['x'])[0])
+        if b.startswith(b'data:'): b = base64.b64decode(b.split(b',', 1)[1])
+        open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
+
+def wd(method, path, body=None, wait=60):
+    r = urllib.request.Request(f'http://127.0.0.1:{WD}{path}', method=method, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(r, timeout=wait) as x: return json.loads(x.read())['value']
+    except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode()[:600])
+
+def vision():
+    """Safari in the simulator of the Vision Pro: no driver there, the page itself hands over its results."""
+    run = lambda *c, t=600: subprocess.run(c, capture_output=True, text=True, timeout=t)
+    dev = json.loads(run('xcrun', 'simctl', 'list', 'devices', 'available', '-j').stdout)['devices']; have = [(k, d) for k, v in dev.items() if 'xrOS' in k or 'visionOS' in k for d in v]; print('simulators:', [(k.split('.')[-1], d['name']) for k, d in have], flush=True)
+    if not have: return
+    key = lambda x: [int(n) for n in x[0].split('.')[-1].split('-')[1:]]; have.sort(key=key); want = os.environ.get('VISION'); pick = [x for x in have if want and want in x[0]] or have[-1:]; rt, d = pick[-1]; u = d['udid']; print('taking', rt, d['name'], flush=True); t0 = time.time()
+    print(run('xcrun', 'simctl', 'boot', u).stderr[:300]); r = run('xcrun', 'simctl', 'bootstatus', u, '-b', t=900); print('booted after', round(time.time() - t0), 's', r.stdout[-300:], flush=True); time.sleep(20)
+    for n, task in enumerate(TASKS[1:]):
+        parts = task.split(';'); script, *args = parts[0].split(','); tag = f'vision-{n}-{script}' + ('-' + args[0] if args else ''); url = f'http://localhost:{PORT}/auto.html?test=1&auto={script}&args={",".join(args)}&tag={tag}' + ''.join('&' + p.strip('&') for p in parts[1:]); t0 = time.time()
+        try: o = run('xcrun', 'simctl', 'openurl', u, url, t=180); print(task, 'opened', o.returncode, o.stderr[:200], flush=True)
+        except Exception as e: print('open:', str(e)[:200], flush=True)
+        done = os.path.join(OUT, tag + '.json'); snap = lambda k: run('xcrun', 'simctl', 'io', u, 'screenshot', os.path.join(OUT, f'{tag}-screen{k}.png'), t=120)
+        for i in range(int(os.environ.get('WAIT', '420')) // 5):
+            if os.path.exists(done): break
+            time.sleep(5)
+            if i == 5: snap(0)
+        time.sleep(1); snap(1); print(tag, round(time.time() - t0), 's', open(done).read()[:5000] if os.path.exists(done) else 'no answer', flush=True)
+
+def main():
+    threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever, daemon=True).start()
+    if TASKS and TASKS[0] == 'vision': return vision()
+    if TASKS and TASKS[0] == 'serve': threading.Event().wait()
+    drv = subprocess.Popen(['safaridriver', '-p', str(WD)]); report = []
+    for _ in range(60):
+        try:
+            if wd('GET', '/status', wait=5).get('ready'): break
+        except Exception: time.sleep(1)
+    for task in TASKS:
+        parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
+        try:
+            for k in range(3):
+                try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
+                except Exception as e: print('no session yet:', str(e)[:200], flush=True); time.sleep(5)
+            wd('POST', f'/session/{sid}/timeouts', {'script': 900000, 'pageLoad': 120000}); wd('POST', f'/session/{sid}/window/rect', {'width': 1300, 'height': 860})
+            wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{"mock" if mock else "index"}.html?test=1{query}'}, 150)
+            for _ in range(120):
+                if wd('POST', f'/session/{sid}/execute/sync', {'script': 'return window.hx !== undefined || document.getElementById("loadtext").textContent.length > 3 || document.getElementById("status").textContent.length > 5', 'args': []}): break
+                time.sleep(1)
+            wd('POST', f'/session/{sid}/execute/sync', {'script': 'if (window.hx) { ' + open(os.path.join(HERE, 't/still.js')).read() + ' }', 'args': []})
+            body = open(os.path.join(HERE, 't', script + '.js')).read()
+            res = json.loads(wd('POST', f'/session/{sid}/execute/async', {'script': 'const args = arguments[0], done = arguments[1]; (async () => { ' + body + '\n})().then(async r => { if (r && r.pngs) { for (const [n, u] of Object.entries(r.pngs)) await fetch("/_put?name=" + encodeURIComponent(n.split("/").pop()), { method: "POST", body: u }); delete r.pngs; } done(JSON.stringify(r)); }).catch(e => done(JSON.stringify({ thrown: String(e && e.stack || e).slice(0, 2000), errors: window.hx && hx.player.errors })));', 'args': [args]}, 920))
+        except Exception as e: res = {'driver': str(e)[:800], 'before': res}
+        try:
+            png = wd('GET', f'/session/{sid}/screenshot', wait=60); open(os.path.join(OUT, f'screen-{len(report)}.png'), 'wb').write(base64.b64decode(png)); wd('DELETE', f'/session/{sid}', wait=60)
+        except Exception as e: print('at the end:', str(e)[:200], flush=True)
+        report.append({'task': task, 'seconds': round(time.time() - t0, 1), 'result': res}); print(json.dumps(report[-1], indent=1, ensure_ascii=False)[:6000], flush=True)
+        json.dump(report, open(os.path.join(OUT, 'report.json'), 'w'), indent=1, ensure_ascii=False)
+    drv.terminate()
+main()
