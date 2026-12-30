@@ -1,0 +1,33 @@
+simulators: [('xrOS-27-0', 'Apple Vision Pro'), ('xrOS-27-2', 'Apple Vision Pro')]
+taking com.apple.CoreSimulator.SimRuntime.xrOS-27-2 Apple Vision Pro
+
+booted after 89 s 3.
+	Waiting on System App
+
+[2026-12-30 16:35:04 +0000] Status=4, isTerminal=NO, Elapsed=01:23.
+	Waiting on System App
+
+[2026-12-30 16:35:05 +0000] Status=4, isTerminal=NO, Elapsed=01:24.
+	Waiting on System App
+
+[2026-12-30 16:35:07 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:26.
+	Finished
+
+
+
+
+
+probe opened 0 
+vision-0-probe 58 s {
+ "secure": true,
+ "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+ "gpu": true,
+ "xr": true,
+ "xrgpu": "function",
+ "vr": true,
+ "adapter": null
+}
+tour,hastings,500 opened 0 
+vision-1-tour-hastings 10 s {
+ "thrown": "@\nanonymous@\n@http://localhost:8000/_t/auto.js:5:224"
+}
