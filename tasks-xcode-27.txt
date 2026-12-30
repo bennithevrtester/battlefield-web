@@ -1,3 +1,5 @@
-round,7;live
-tour2,waterloo,trafalgar+thermopylae
-xr2,trafalgar,hastings;mock
+round,5;live
+tour2,thermopylae,trafalgar
+tour2,cannae,vienna1683
+tour2,alesia,koeniggraetz
+xr2,hastings,koeniggraetz;mock

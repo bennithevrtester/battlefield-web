@@ -1,2 +1,6 @@
-round,30,trafalgar,hastings;live
 round,3;live
+tour2,trafalgar,koeniggraetz
+tour2,vienna1683,alesia+cannae
+tour2,austerlitz,waterloo
+xr,waterloo;mock
+xr2,thermopylae,leuthen;mock
