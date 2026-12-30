@@ -1,4 +1,16 @@
 probe
+live,hastings;live
 tour,hastings
-tour,waterloo
+xr,hastings;mock;&msaa=1
+xr2,thermopylae,hastings;mock;&msaa=1
 tour,trafalgar
+tour,waterloo
+tour,leuthen
+tour,koeniggraetz
+tour,vienna1683
+tour,alesia
+tour,austerlitz
+tour,cannae
+tour,thermopylae
+live,leuthen;live
+live,koeniggraetz;live

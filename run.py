@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The page in real Safari on a hosted Mac: starts a small server, lets safaridriver open the page and runs the test scripts in it.
-run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;query]"""
+run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;live][;query]   (mock: with a made-up headset; live: the page draws by itself, otherwise the script moves it on)"""
 import base64, http.server, json, os, sys, threading, time, urllib.parse, urllib.request, urllib.error, subprocess
 SITE, OUT, TASKS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
 HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
@@ -74,7 +74,7 @@ def main():
                 try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
                 except Exception as e: print('no session yet:', str(e)[:200], flush=True); time.sleep(5)
             wd('POST', f'/session/{sid}/timeouts', {'script': 900000, 'pageLoad': 120000}); wd('POST', f'/session/{sid}/window/rect', {'width': 1300, 'height': 860})
-            wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{"mock" if mock else "index"}.html?test=1{query}'}, 150)
+            wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{"mock" if mock else "index"}.html?{"live" if "live" in parts else "test"}=1{query}'}, 150)
             for _ in range(120):
                 if wd('POST', f'/session/{sid}/execute/sync', {'script': 'return window.hx !== undefined || document.getElementById("loadtext").textContent.length > 3 || document.getElementById("status").textContent.length > 5', 'args': []}): break
                 time.sleep(1)
