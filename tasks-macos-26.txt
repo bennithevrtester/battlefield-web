@@ -1,2 +1,5 @@
-round,7;live
-tour2,koeniggraetz,leuthen+hastings
+xr2,hastings,koeniggraetz;mock
+xr2,koeniggraetz,alesia;mock
+xr2,cannae,koeniggraetz;mock
+xr2,vienna1683,koeniggraetz;mock
+round,2;live

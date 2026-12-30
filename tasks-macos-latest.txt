@@ -1,6 +1,5 @@
-round,3;live
-tour2,trafalgar,koeniggraetz
-tour2,vienna1683,alesia+cannae
-tour2,austerlitz,waterloo
-xr,waterloo;mock
-xr2,thermopylae,leuthen;mock
+xr2,hastings,koeniggraetz;mock
+xr2,hastings,koeniggraetz;mock
+xr2,trafalgar,koeniggraetz;mock
+xr2,leuthen,koeniggraetz;mock
+xr2,hastings,koeniggraetz;mock

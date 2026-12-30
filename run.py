@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The page in real Safari on a hosted Mac: starts a small server, lets safaridriver open the page and runs the test scripts in it.
-run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;live][;query]   (mock: with a made-up headset; live: the page draws by itself, otherwise the script moves it on)"""
+run.py SITE RESULTS TASK…   a task: script[,argument…][;mock][;live][;query]   (mock: with a made-up headset; live: the page draws by itself, otherwise the script moves it on)
+   at:ADDRESS as a task: from here on the page is taken from that address on the web instead (rounds only; pictures cannot be handed over from there)"""
 import base64, http.server, json, os, re, struct, sys, threading, time, zlib, urllib.parse, urllib.request, urllib.error, subprocess
 SITE, OUT, TASKS = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3:]
 HERE, PORT, WD = os.path.dirname(os.path.abspath(__file__)), 8000, 4444
@@ -44,7 +45,7 @@ class H(http.server.BaseHTTPRequestHandler):
         open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
 
 # a script that comes to a standstill tells after fourteen minutes where it stands
-WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(1500000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
+WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(900000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
 await Promise.race([(async () => { const a = new Uint8Array(await new Response(new Blob([new Uint8Array(100000)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); dec = a.length; })(), nap(6000)]);
 const pipes = []; if (hx.B) for (let k = 0; k < hx.B.Out[14]; k++) if (!P.pipe(hx.B, k).pipe) pipes.push(k); return { hung: true, loadtext: document.getElementById('loadtext').textContent, loading: hx.ui.loading, battle: hx.B && [hx.B.id, hx.B.frames, hx.B.waiting], gpu, dec, lost: P.lost, errors: P.errors, unpacking: P.hands && { workers: P.hands.all.map(w => w.busy), open: [...P.hands.jobs.values()].map(j => [j.f, j.n, j.how && Object.keys(j.how).join()]) }, files: [...P.files.keys()], pipes, log: hx.steady && hx.steady.log.slice(-5), seen: document.visibilityState }; });'''
 
@@ -103,14 +104,16 @@ def main():
             except Exception as e: top['fault'] = str(e)[:200]
             time.sleep(2)
     threading.Thread(target=watch, daemon=True).start()
+    base = f'http://localhost:{PORT}/'
     for task in TASKS:
+        if task.startswith('at:'): base = task[3:]; continue
         top.clear(); course.clear(); begun[0] = time.time(); parts = task.split(';'); script, *args = parts[0].split(','); mock = 'mock' in parts; query = ''.join(p for p in parts[1:] if p.startswith('&')); t0 = time.time(); res = None; sid = None
         try:
             for k in range(3):
                 try: sid = wd('POST', '/session', {'capabilities': {'alwaysMatch': {'browserName': 'safari'}}}, 120)['sessionId']; break
                 except Exception as e: print('no session yet:', str(e)[:200], flush=True); time.sleep(5)
             wd('POST', f'/session/{sid}/timeouts', {'script': 1600000, 'pageLoad': 120000}); wd('POST', f'/session/{sid}/window/rect', {'width': 1300, 'height': 860})
-            wd('POST', f'/session/{sid}/url', {'url': f'http://localhost:{PORT}/{"mock" if mock else "index"}.html?{"live" if "live" in parts else "test"}=1{query}'}, 150)
+            wd('POST', f'/session/{sid}/url', {'url': f'{base}{"mock" if mock else "index"}.html?{"live" if "live" in parts else "test"}=1{query}'}, 150)
             for _ in range(120):
                 if wd('POST', f'/session/{sid}/execute/sync', {'script': 'return window.hx !== undefined || document.getElementById("loadtext").textContent.length > 3 || document.getElementById("status").textContent.length > 5', 'args': []}): break
                 time.sleep(1)
