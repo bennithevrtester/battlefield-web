@@ -1,10 +1,9 @@
-# run 5: Marathon, Lepanto, Blenheim and the new Salamis, build e91655b0 (31 December 2026, 12:26)
+# run 6: fire as a body, the Achille, corrected dress, build 426362ef (31 December 2026, 15:08)
 at:https://bennithevrtester.github.io/battlefield-web/
 round,1;live
-spots,marathon,2,700
-spots,lepanto,2,700
-spots,blenheim,2,700
-tour,salamis
-tour,marathon
-tour,lepanto
+spots,trafalgar,2,700
+boom,trafalgar,62_-2528_76_12_-13,374.95,1,2,3,4,5,7,10,16
 tour,blenheim
+tour,waterloo
+tour,koeniggraetz
+tour,trafalgar
