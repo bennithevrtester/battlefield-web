@@ -1,5 +1,7 @@
-# run 2: the version with one memory for all battles, build f8e9ad88 (30 December 2026, 23:28)
+# run 3: fourteen battles, build 4ad77532 (31 December 2026, 02:13)
 at:https://bennithevrtester.github.io/battlefield-web/
 round,1;live
-tour,trafalgar
-tour,vienna1683
+tour,constantinople
+tour,salamis
+tour,agincourt
+tour,borodino
