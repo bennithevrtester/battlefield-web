@@ -1,0 +1,4 @@
+// boom.js BATTLE x,z,face,up,pitch MINUTE SECOND...: a place, the clock let run from MINUTE, a picture after so many seconds of viewing time (steps of 1/20 s)
+const [id, r, minute, ...at] = args, w = Number(new URLSearchParams(location.search).get('w') || 640), h = Math.round(w * .6), pngs = {}, out = {}; if (!await hx.open(id)) return { failed: hx.player.errors }; const B = hx.B, X = B.X, [x, z, face, up, pitch, scale, speed] = r.split(/[,_]/).map(Number); hx.fade.now = hx.fade.to = 0; X.Command(4, speed || 0); X.Command(3, Number(minute)); X.Command(1, 1);
+let s = 0; for (const t of at.map(Number)) { const n = Math.max(1, Math.round((t - s) * 20)); s = t; hx.place({ x, z, face, scale: scale || 1, stand: .01, up, pitch }); pngs[`out/boom_${String(t).replace('.', '_')}.png`] = await hx.still(w, h, n, .05); out[t] = [+B.Info[0].toFixed(2), B.Out[2], B.Info[23]]; }
+return { out, errors: hx.player.errors.slice(0, 4), pngs };

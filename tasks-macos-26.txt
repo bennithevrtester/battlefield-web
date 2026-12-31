@@ -1,8 +1,8 @@
 round,1;live
-spots,marathon,2,700
-xr,borodino;mock
+spots,trafalgar,2,700
+boom,trafalgar,62_-2528_76_12_-13,374.95,1,2,3,4,5,7,10,16
+xr,trafalgar;mock
+tour,trafalgar
+tour,waterloo
+tour,blenheim
 tour,marathon
-tour,hastings
-tour,agincourt
-tour,cannae
-tour,alesia

@@ -1,8 +1,8 @@
 round,1;live
-spots,blenheim,2,700
-xr2,hastings,constantinople;mock
+boom,trafalgar,62_-2528_76_12_-13,374.95,1,2,3,4,5,7,10,16
+xr2,koeniggraetz,waterloo;mock
+tour,trafalgar
 tour,blenheim
-tour,borodino
-tour,austerlitz
+tour,hastings
 tour,agincourt
-tour,vienna1683
+tour,leuthen

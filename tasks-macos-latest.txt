@@ -1,8 +1,9 @@
 round,2;live
-spots,borodino,2,700
-xr2,blenheim,austerlitz;mock
-tour,blenheim
-tour,borodino
+spots,blenheim,2,700
+boom,trafalgar,62_-2528_76_12_-13,374.95,1,2,3,4,5,7,10,16
+xr2,blenheim,trafalgar;mock
+tour,koeniggraetz
 tour,vienna1683
 tour,constantinople
+tour,borodino
 tour,austerlitz
