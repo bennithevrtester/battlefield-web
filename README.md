@@ -1,6 +1,6 @@
-# Ten battles, from above and from among the men
+# Fourteen battles, from above and from among the men
 
-A web page with ten historical battles that run through their whole day: Thermopylae 480 BC, Cannae 216 BC, Alesia 52 BC, Hastings 1066, Vienna 1683, Leuthen 1757, Trafalgar 1805, Austerlitz 1805, Waterloo 1815, Königgrätz 1866.
+A web page with fourteen historical battles that run through their whole day: Thermopylae 480 BC, Salamis 480 BC, Cannae 216 BC, Alesia 52 BC, Hastings 1066, Agincourt 1415, Constantinople 1453, Vienna 1683, Leuthen 1757, Trafalgar 1805, Austerlitz 1805, Borodino 1812, Waterloo 1815, Königgrätz 1866.
 
 It runs in the browser of a headset as a fully immersive scene, 360 degrees around (WebXR with WebGPU), and on a flat screen.
 
