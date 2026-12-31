@@ -1,9 +1,8 @@
 round,2;live
-spots,lepanto,2,700
-xr2,lepanto,blenheim;mock
-tour,lepanto
-tour,trafalgar
+spots,borodino,2,700
+xr2,blenheim,austerlitz;mock
+tour,blenheim
 tour,borodino
-tour,waterloo
-tour,koeniggraetz
 tour,vienna1683
+tour,constantinople
+tour,austerlitz

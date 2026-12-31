@@ -1,8 +1,8 @@
 round,1;live
 spots,marathon,2,700
-xr,marathon;mock
+xr,borodino;mock
 tour,marathon
-tour,salamis
+tour,hastings
 tour,agincourt
 tour,cannae
 tour,alesia
