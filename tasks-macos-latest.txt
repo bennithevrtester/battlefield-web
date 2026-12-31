@@ -1,8 +1,9 @@
-round,3;live
-xr2,constantinople,borodino;mock
-xr2,agincourt,salamis;mock
+round,2;live
+spots,constantinople,2,1000
+xr2,borodino,constantinople;mock
 all,constantinople
-all,salamis
-tour,hastings
-tour,vienna1683
+tour,trafalgar
+tour,borodino
+tour,waterloo
 tour,koeniggraetz
+tour,vienna1683

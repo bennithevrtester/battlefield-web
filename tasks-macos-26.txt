@@ -1,10 +1,9 @@
 round,1;live
-tour,salamis
-tour,agincourt
+spots,constantinople,2,1000
 tour,constantinople
-tour,borodino
-xr,borodino;mock
-xr2,salamis,constantinople;mock
+tour,salamis
 tour,thermopylae
-tour,waterloo
+xr2,constantinople,waterloo;mock
+tour,agincourt
+tour,cannae
 tour,alesia

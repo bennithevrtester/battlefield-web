@@ -1,9 +1,8 @@
-round,2;live
+round,1;live
+spots,constantinople,2,1000
+xr,constantinople;mock
 tour,constantinople
 tour,salamis
-tour,borodino
-xr2,borodino,agincourt;mock
-tour,cannae
-tour,austerlitz
 tour,leuthen
-tour,trafalgar
+tour,austerlitz
+tour,hastings

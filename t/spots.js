@@ -1,0 +1,4 @@
+// BATTLE FIRST [WIDTH]: the good places from number FIRST on, as the page shows them, straight on and turned by 90, 180 and 270 degrees
+const [id, first, wd] = args, w = Number(wd || 900), h = Math.round(w * .6), pngs = {}, out = []; if (!await hx.open(id)) return { failed: document.getElementById('loadtext').textContent, errors: hx.player.errors }; const { nav } = hx, B = hx.B, a = B.about, X = B.X; hx.fade.now = hx.fade.to = 0; X.Command(1, 1);
+for (let k = +first; k < a.spots.length; k++) { const s = a.spots[k]; X.Command(3, s.minute); X.Command(4, 0); for (let t = 0; t < 4; t++) { hx.place({ ...s.view, pitch: s.pitch, face: s.view.face + t * 90 }); pngs[`out/spot_${id}_${k}_${t}.png`] = await hx.still(w, h, t ? 5 : 10, .05); out.push([s.label, t, hx.eye().map(v => +v.toFixed(1)), B.Out[2]]); } }
+return { out, errors: hx.player.errors.slice(0, 4), pngs };
