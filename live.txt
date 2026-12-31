@@ -1,6 +1,10 @@
-# run 4: the city of Constantinople, build d5883723 (31 December 2026, 03:55)
+# run 5: Marathon, Lepanto, Blenheim and the new Salamis, build e91655b0 (31 December 2026, 12:26)
 at:https://bennithevrtester.github.io/battlefield-web/
 round,1;live
-spots,constantinople,2,1000
-tour,constantinople
-tour,waterloo
+spots,marathon,2,700
+spots,lepanto,2,700
+spots,blenheim,2,700
+tour,salamis
+tour,marathon
+tour,lepanto
+tour,blenheim
