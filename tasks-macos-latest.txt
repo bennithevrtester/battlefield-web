@@ -1,4 +1,4 @@
-xr2,trafalgar,waterloo;mock
-boom,trafalgar,62_-2528_76_12_-13_1_2,374.72,3.6,4.9,5.2,5.6,6,6.5,7.5,9,12
+boom,waterloo,-1062_16_62_3_-6,300,1.4,3.4
+boom,blenheim,566_-500_184_1.8_-7,92,1.5,3.5
+xr2,vienna1683,constantinople;mock
 round,1;live
-tour,trafalgar
