@@ -1,8 +1,9 @@
 round,1;live
-spots,constantinople,2,1000
-xr,constantinople;mock
+spots,blenheim,2,700
+xr2,salamis,marathon;mock
+tour,blenheim
 tour,constantinople
-tour,salamis
 tour,leuthen
 tour,austerlitz
 tour,hastings
+tour,thermopylae

@@ -1,7 +1,7 @@
 round,2;live
-spots,constantinople,2,1000
-xr2,borodino,constantinople;mock
-all,constantinople
+spots,lepanto,2,700
+xr2,lepanto,blenheim;mock
+tour,lepanto
 tour,trafalgar
 tour,borodino
 tour,waterloo

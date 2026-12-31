@@ -1,9 +1,8 @@
 round,1;live
-spots,constantinople,2,1000
-tour,constantinople
+spots,marathon,2,700
+xr,marathon;mock
+tour,marathon
 tour,salamis
-tour,thermopylae
-xr2,constantinople,waterloo;mock
 tour,agincourt
 tour,cannae
 tour,alesia
