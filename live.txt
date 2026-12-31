@@ -1,4 +1,4 @@
-# run 7: the final fire program, the Achille in real time, build dcd2302f (31 December 2026, 16:42)
+# run 8: the final fire program, the Achille in real time, build dcd2302f (31 December 2026, 16:42); run 7 got no machine
 at:https://bennithevrtester.github.io/battlefield-web/
 round,1;live
 boom,trafalgar,62_-2528_76_12_-13_1_2,374.72,3,5.6,6,7.5,9,11
