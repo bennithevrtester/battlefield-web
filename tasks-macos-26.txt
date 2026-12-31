@@ -1,3 +1,10 @@
-round,40,koeniggraetz,vienna1683;live
-xr2,waterloo,koeniggraetz;mock
-xr2,alesia,austerlitz;mock
+round,1;live
+tour,salamis
+tour,agincourt
+tour,constantinople
+tour,borodino
+xr,borodino;mock
+xr2,salamis,constantinople;mock
+tour,thermopylae
+tour,waterloo
+tour,alesia

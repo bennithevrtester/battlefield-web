@@ -1,3 +1,8 @@
-round,9;live
-xr2,hastings,koeniggraetz;mock
-xr2,cannae,vienna1683;mock
+round,3;live
+xr2,constantinople,borodino;mock
+xr2,agincourt,salamis;mock
+all,constantinople
+all,salamis
+tour,hastings
+tour,vienna1683
+tour,koeniggraetz

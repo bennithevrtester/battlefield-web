@@ -1,6 +1,9 @@
-round,5;live
-tour2,thermopylae,trafalgar
-tour2,cannae,vienna1683
-xr2,hastings,koeniggraetz;mock
-xr2,trafalgar,koeniggraetz;mock
 round,2;live
+tour,constantinople
+tour,salamis
+tour,borodino
+xr2,borodino,agincourt;mock
+tour,cannae
+tour,austerlitz
+tour,leuthen
+tour,trafalgar

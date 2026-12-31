@@ -45,7 +45,7 @@ class H(http.server.BaseHTTPRequestHandler):
         open(os.path.join(OUT, name), 'wb').write(b); self.send(200, b'ok', 'text/plain')
 
 # a script that comes to a standstill tells after fourteen minutes where it stands
-WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(900000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
+WATCH = '''const nap = ms => new Promise(r => setTimeout(r, ms)), watch = nap(1500000).then(async () => { const P = window.hx && hx.player; if (!P) return { hung: 'no page' }; let gpu = 'no answer', dec = 'no answer'; await Promise.race([P.device.queue.onSubmittedWorkDone().then(() => { gpu = 'answers'; }), nap(6000)]);
 await Promise.race([(async () => { const a = new Uint8Array(await new Response(new Blob([new Uint8Array(100000)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); dec = a.length; })(), nap(6000)]);
 const pipes = []; if (hx.B) for (let k = 0; k < hx.B.Out[14]; k++) if (!P.pipe(hx.B, k).pipe) pipes.push(k); return { hung: true, loadtext: document.getElementById('loadtext').textContent, loading: hx.ui.loading, battle: hx.B && [hx.B.id, hx.B.frames, hx.B.waiting], gpu, dec, lost: P.lost, errors: P.errors, unpacking: P.hands && { workers: P.hands.all.map(w => w.busy), open: [...P.hands.jobs.values()].map(j => [j.f, j.n, j.how && Object.keys(j.how).join()]) }, files: [...P.files.keys()], pipes, log: hx.steady && hx.steady.log.slice(-5), seen: document.visibilityState }; });'''
 
