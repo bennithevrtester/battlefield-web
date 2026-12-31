@@ -176,8 +176,8 @@ export class Player {
   module(prog, which, sig) {
     const key = prog.code[which].o + '|' + JSON.stringify(sig); let m = this.mods.get(key);
     if (!m) {
-      m = this.blob(prog.code[which]).then(bytes => {
-        let code = this.patch(new TextDecoder().decode(bytes), prog, sig); if (which === 1 && prog.name === 'BfShade') { const was = code; code = code.replace(/vec4<f32>\(\s*(\w+\.dark_0)\s*,\s*(\w+)\s*\)/, 'vec4<f32>($1, mix(1.0, $1.z, $2))'); if (code === was) this.errors.push('the shade of the far figures could not be set up'); } const mod = this.device.createShaderModule({ label: prog.name + ' ' + prog.mode + ' ' + which, code });
+      const c = prog.code[which]; m = (c.text ? Promise.resolve(c.text) : this.blob(c).then(b => new TextDecoder().decode(b))).then(text => {          // (a program corrected between two builds brings its text along: fixprog.py)
+        let code = this.patch(text, prog, sig); if (which === 1 && prog.name === 'BfShade') { const was = code; code = code.replace(/vec4<f32>\(\s*(\w+\.dark_0)\s*,\s*(\w+)\s*\)/, 'vec4<f32>($1, mix(1.0, $1.z, $2))'); if (code === was) this.errors.push('the shade of the far figures could not be set up'); } const mod = this.device.createShaderModule({ label: prog.name + ' ' + prog.mode + ' ' + which, code });
         mod.getCompilationInfo().then(i => { for (const x of i.messages) if (x.type === 'error') this.errors.push(`${prog.name} ${prog.mode}: ${x.message} | ${(code.split('\n')[x.lineNum - 1] || '').trim().slice(0, 160)}`); }); return mod;
       }); this.mods.set(key, m);
     }
