@@ -1,4 +1,4 @@
-boom,waterloo,-1062_16_62_3_-6,300,1.4,3.4
-boom,blenheim,566_-500_184_1.8_-7,92,1.5,3.5
+all,vienna1683,420
+all,hastings,420
 xr2,vienna1683,constantinople;mock
 round,1;live

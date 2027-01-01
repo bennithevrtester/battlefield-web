@@ -1,4 +1,5 @@
-boom,constantinople,-1046_121_90_1.7_8,60,1.1,3.3
-boom,trafalgar,62_-2528_76_12_-13_1_2,374.72,3,5.6,6,7.5,9,11
-xr2,vienna1683,constantinople;mock
+all,austerlitz,420
+all,borodino,420
+xr2,leuthen,koeniggraetz;mock
 round,1;live
+round,5;live
