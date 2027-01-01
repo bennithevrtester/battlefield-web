@@ -24,6 +24,16 @@ jobs:
         with: { path: check, persist-credentials: false }
       - uses: actions/checkout@v6
         with: { ref: next, path: site, persist-credentials: false }
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with: { repository: bennithevrtester/battlefield-web-2, ref: main, path: battlefield-web-2, persist-credentials: false }
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with: { repository: bennithevrtester/battlefield-web-3, ref: main, path: battlefield-web-3, persist-credentials: false }
+      - uses: actions/checkout@v6
+        continue-on-error: true
+        with: { repository: bennithevrtester/battlefield-web-4, ref: main, path: battlefield-web-4, persist-credentials: false }
+      - run: ls -d battlefield-web-*; du -sm site battlefield-web-* || true; df -h .
       - run: |
           sw_vers; defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString; system_profiler SPDisplaysDataType | head -20; sudo safaridriver --enable
           # (a hosted Mac is a virtual machine; Safari keeps WebGPU off there unless this switch of WebKit is set)

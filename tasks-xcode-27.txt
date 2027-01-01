@@ -1,5 +1,4 @@
-all,austerlitz,420
-all,borodino,420
-xr2,leuthen,koeniggraetz;mock
 round,1;live
-round,5;live
+two,+2
+xr2,tannenberg,waterloo;mock
+round,1;live

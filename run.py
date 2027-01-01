@@ -35,8 +35,9 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(200, s.encode(), TYPES['.html'])
         if p == '/mock.html':
             s = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read().replace('<head>', '<head>\n<script src="/_t/mockxr.js"></script>', 1); return self.send(200, s.encode(), TYPES['.html'])
-        f = os.path.normpath(os.path.join(HERE, 't', p[4:]) if p.startswith('/_t/') else SITE + p)
-        if not (f.startswith(SITE) or f.startswith(HERE)) or not os.path.isfile(f): return self.send(404, b'')
+        other = re.match(r'/battlefield-web-\d+/', p)          # (the repositories with the other battles lie beside the page's own, as on the web)
+        f = os.path.normpath(os.path.join(HERE, 't', p[4:]) if p.startswith('/_t/') else os.path.join(os.path.dirname(SITE), p[1:]) if other else SITE + p)
+        if not (f.startswith(SITE) or f.startswith(HERE) or other and f.startswith(os.path.join(os.path.dirname(SITE), other[0][1:]))) or not os.path.isfile(f): return self.send(404, b'')
         self.send(200, open(f, 'rb').read(), TYPES.get(os.path.splitext(f)[1], 'application/octet-stream'))
     def do_POST(self):
         n = int(self.headers.get('Content-Length', 0)); b = self.rfile.read(n); name = os.path.basename(urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get('name', ['x'])[0])

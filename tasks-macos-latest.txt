@@ -1,4 +1,4 @@
-all,vienna1683,420
-all,hastings,420
-xr2,vienna1683,constantinople;mock
 round,1;live
+two,+1
+xr2,weir,sedan;mock
+all,leipzig1,420

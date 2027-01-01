@@ -1,4 +1,5 @@
-all,waterloo,420
-all,alesia,420
-xr,blenheim;mock
 round,1;live
+two,+0
+xr,hohenfriedberg;mock
+all,zama,420
+all,weir,420
