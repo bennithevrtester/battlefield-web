@@ -17,4 +17,6 @@ The page looks after itself: it takes detail back before the picture stutters, a
 
 For trying things out, these can be added to the address: `?detail=0` (least detail, up to 3), `?msaa=1` (rougher edges), `?indirect` (another way into the headset). `?res=0.7` (smaller picture) works on the Galaxy XR only.
 
+The ground of the battlefields is the real one, from laser scans and satellites. Its makers, and those of sounds and pictures, are named in [Sources and credits](credits.html).
+
 This repository holds only the finished page. A file in `store` is named by its contents, so a new version loads only what has changed.
