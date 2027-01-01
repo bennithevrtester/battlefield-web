@@ -28,9 +28,10 @@
   #tips { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); text-align: right; font-size: 14px; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 8px #000; display: none; max-width: 420px; pointer-events: none; } .in #tips { display: block; } #tips span { display: block; }
   #start { position: fixed; inset: 0; overflow: auto; background: #14110e; padding: calc(28px + env(safe-area-inset-top)) 24px 40px; } .in #start { background: rgba(20, 17, 14, .8); }
   #start > div { max-width: 1160px; margin: 0 auto; } h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.15; margin: 0 0 8px; font-weight: 600; text-wrap: balance; } #start p { color: var(--soft); max-width: 66ch; margin: 0 0 22px; }
-  #battles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; } @media (max-width: 1080px) { #battles { grid-template-columns: 1fr 1fr; } } @media (max-width: 460px) { #battles { grid-template-columns: 1fr; } }
+  #ages { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; } #ages[hidden] { display: none; } #battles h2 { font-size: 21px; font-weight: 600; margin: 0 0 12px; } #battles section { padding-top: 22px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; } @media (max-width: 1080px) { .grid { grid-template-columns: 1fr 1fr; } } @media (max-width: 460px) { .grid { grid-template-columns: 1fr; } }
   .battle { align-items: flex-start; text-align: left; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); min-height: 168px; display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr auto; gap: 4px; } .battle i { font-style: normal; color: var(--gold); font-size: 17px; font-variant-numeric: tabular-nums; } .battle b { font-size: 23px; line-height: 1.2; } .battle span { color: var(--ink); font-size: 16px; line-height: 1.35; padding-top: 4px; } .battle small { font-size: 14px; padding-top: 8px; }
-  #load { display: none; margin-top: 24px; } .loading #load { display: block; } .loading #battles { opacity: .35; pointer-events: none; } #loadtrack { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 10px; } #loadbar { height: 100%; width: 0; background: var(--gold); }
+  #load { display: none; margin-top: 24px; } .loading #load { display: block; } .loading #battles, .loading #ages { opacity: .35; pointer-events: none; } #loadtrack { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 10px; } #loadbar { height: 100%; width: 0; background: var(--gold); }
   #hint { color: var(--soft); font-size: 15px; display: block; margin-top: 22px; }
   #credits { margin: 26px 0 0 !important; font-size: 15px; } #credits a { color: var(--soft); } .loading #credits { visibility: hidden; }
   #problems { position: fixed; left: 16px; right: 16px; top: 76px; max-height: 40%; overflow: auto; margin: 0; padding: 12px; background: rgba(70, 22, 14, .94); border-radius: 10px; font: 13px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; z-index: 3; }
@@ -42,8 +43,8 @@
 <div id="menu"></div>
 <div id="top"><button id="fold"><b>Hide or show the menu</b></button><button id="vr" disabled><b>Enter the battlefield</b></button></div>
 <div id="tips"><span id="fps"></span><span id="status"></span><span>Drag the ground to move, scroll to come closer</span><span>Click a unit to learn about it, double-click a place to stand there</span><span>On the ground: drag to look, W A S D to walk</span></div>
-<div id="start"><div><h1>Seventeen battles, from above and from among the men</h1><p>The battle code of the Galaxy XR app, running in the browser. Choose a battle, let the hours pass, come down to the ground, or stand beside a commander.</p><div id="battles"></div><div id="load"><span id="loadtext"></span><div id="loadtrack"><div id="loadbar"></div></div></div><span id="hint"></span><p id="credits"><a href="credits.html">Sources and credits</a></p></div></div>
+<div id="start"><div><h1 id="many">Battles, from above and from among the men</h1><p>The battle code of the Galaxy XR app, running in the browser. Choose a battle, let the hours pass, come down to the ground, or stand beside a commander.</p><div id="ages" hidden></div><div id="battles"></div><div id="load"><span id="loadtext"></span><div id="loadtrack"><div id="loadbar"></div></div></div><span id="hint"></span><p id="credits"><a href="credits.html">Sources and credits</a></p></div></div>
 <pre id="problems" hidden></pre>
-<script type="module" src="b-a8ae4f00/main.js"></script>
+<script type="module" src="b-21ea2d8c/main.js"></script>
 </body>
 </html>
