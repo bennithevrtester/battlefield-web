@@ -1,5 +1,6 @@
+xr,saratoga;mock
+xr,leipzig1;mock
+xr2,thermopylae,jena;mock
+xr,vienna1529;mock
+xr2,tannenberg,hohenfriedberg;mock
 round,1;live
-two,+1
-xr2,weir,sedan;mock
-xr,kolin;mock
-all,yorktown,400

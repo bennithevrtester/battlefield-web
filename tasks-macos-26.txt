@@ -1,6 +1,7 @@
-round,1;live
-two,+0
-lands
 xr,hohenfriedberg;mock
-two,+2
-all,saratoga,400
+xr,waterloo;mock
+xr,syracuse;mock
+xr2,leuthen,constantinople;mock
+xr,trafalgar;mock
+xr,kunersdorf;mock
+round,1;live
