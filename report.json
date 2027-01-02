@@ -1,0 +1,49 @@
+[
+ {
+  "task": "gpu,1888x1792,waterloo:v1:0,waterloo:v1:2,waterloo:v1:2:meadow,waterloo:v1:2:nook,waterloo:v1:2:men,waterloo:v1:2:meadow+nook+men,waterloo:v1:1,waterloo:v1:3,waterloo:v1:0,waterloo:v1:2",
+  "seconds": 102.8,
+  "most_MB": {
+   "page": 428,
+   "page counted": 822,
+   "graphics": 365,
+   "graphics counted": 166
+  },
+  "course_s_page_graphics": "0/12/0 27/422/65 41/531/39 53/531/57 64/531/82 75/598/100 85/632/117 95/779/154",
+  "result": {
+   "waterloo:v1:0": "11.5 ms, code 6.7, 115 draws",
+   "waterloo:v1:2": "35.3 ms, code 5.8, 165 draws, meadow 430, men 5",
+   "waterloo:v1:2:meadow": "32.7 ms, code 7.2, 162 draws, men 5",
+   "waterloo:v1:2:nook": "31.2 ms, code 8.5, 132 draws, meadow 430, men 5",
+   "waterloo:v1:2:men": "32.8 ms, code 8.3, 162 draws, meadow 430",
+   "waterloo:v1:2:meadow+nook+men": "24.5 ms, code 5.7, 132 draws",
+   "waterloo:v1:1": "27.7 ms, code 7.2, 156 draws, meadow 254, men 2",
+   "waterloo:v1:3": "40.2 ms, code 7.0, 133 draws, meadow 466, men 5",
+   "chip": "apple apple apple apple",
+   "timestamps": false,
+   "errors": []
+  }
+ },
+ {
+  "task": "gpu,944x896,waterloo:v1:0,waterloo:v1:2,waterloo:v1:2:meadow+nook+men,waterloo:v1:2:meadow+nook+men+BfTerrain,waterloo:v1:2:meadow+nook+men+BfCrowd,waterloo:v1:2:meadow+nook+men+BfTerrain+BfCrowd,waterloo:v1:2:meadow+nook+men+shadows",
+  "seconds": 22.6,
+  "most_MB": {
+   "page": 445,
+   "graphics": 514,
+   "page counted": 730,
+   "graphics counted": 267
+  },
+  "course_s_page_graphics": "4/657/182 14/645/244",
+  "result": {
+   "waterloo:v1:0": "7.5 ms, code 5.2, 114 draws",
+   "waterloo:v1:2": "26.0 ms, code 6.5, 132 draws, meadow 430, men 5",
+   "waterloo:v1:2:meadow+nook+men": "16.7 ms, code 5.0, 162 draws",
+   "waterloo:v1:2:meadow+nook+men+BfTerrain": "15.3 ms, code 4.3, 132 draws",
+   "waterloo:v1:2:meadow+nook+men+BfCrowd": "11.0 ms, code 5.5, 162 draws",
+   "waterloo:v1:2:meadow+nook+men+BfTerrain+BfCrowd": "10.8 ms, code 4.2, 132 draws",
+   "waterloo:v1:2:meadow+nook+men+shadows": "16.0 ms, code 5.2, 162 draws",
+   "chip": "apple apple apple apple",
+   "timestamps": false,
+   "errors": []
+  }
+ }
+]
