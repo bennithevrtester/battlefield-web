@@ -1,5 +1,6 @@
 round,1;live
 two,+0
+lands
 xr,hohenfriedberg;mock
-all,zama,420
-all,weir,420
+two,+2
+all,saratoga,400

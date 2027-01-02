@@ -1,4 +1,5 @@
 round,1;live
 two,+1
 xr2,weir,sedan;mock
-all,leipzig1,420
+xr,kolin;mock
+all,yorktown,400
