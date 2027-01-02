@@ -1,0 +1,182 @@
+[
+ {
+  "task": "foot,trafalgar,waterloo;mock",
+  "seconds": 168.8,
+  "most_MB": {
+   "page": 413,
+   "page counted": 874,
+   "graphics": 328,
+   "graphics counted": 147
+  },
+  "course_s_page_graphics": "20/262/52 29/312/22 39/312/32 48/312/35 58/314/46 67/314/54 77/407/64 88/637/117 98/863/106 107/862/115 118/863/122 129/867/125 139/867/133 149/868/140 159/671/119",
+  "result": {
+   "top": 1031,
+   "settings": 1190,
+   "small": 176,
+   "seat": {
+    "a": -0.4340829578497492,
+    "r": 0.81564620463659,
+    "y": -0.6143478365467137
+   },
+   "home": 1175,
+   "seat2": {
+    "a": -0.4340829578497492,
+    "r": 0.81564620463659,
+    "y": -0.6143478365467137
+   },
+   "checks": [
+    "ok   foot is there  (Pause, − 5 min, + 5 min, 1 min/s, bar, Places, Commanders, Settings, From above, Guided tour, What decides it, ‹ Back, Main menu, Move, Put away)",
+    "ok   the foot stays at its place on another sheet  (1282 1282)",
+    "ok   back from the settings",
+    "ok   at a place the board steps aside  (‹ Back, Pause, Menu)",
+    "ok   only the foot is left  (‹ Back, Pause, Menu)",
+    "ok   a hand moves the board to the left and down  (-0.34 m, -0.11 m)",
+    "ok   no button was pressed by that",
+    "ok   the menu comes back at the new place",
+    "ok   it comes round and keeps its side  (-0.434 -0.434)",
+    "ok   back: above the whole field  (6200)",
+    "ok   back again: main menu, the battle waits  (home)",
+    "ok   goes on",
+    "ok   beside a commander the board steps aside",
+    "ok   his foot: back, passages, menu  (‹ Back, ◀, Pause, ▶, Menu)",
+    "ok   back from the chart",
+    "ok   main menu from a visit",
+    "ok   another battle from the main menu  (waterloo)",
+    "ok   its board has buttons  (15)",
+    "ok   leaves the headset"
+   ],
+   "errors": []
+  }
+ },
+ {
+  "task": "all,waterloo,400",
+  "seconds": 31.9,
+  "most_MB": {
+   "page": 353,
+   "graphics": 360,
+   "page counted": 729,
+   "graphics counted": 358
+  },
+  "course_s_page_graphics": "0/655/120 12/646/178 22/651/345",
+  "result": {
+   "list": [
+    [
+     "00",
+     "chapter: 0",
+     "1 min, 18285 men, 105 draws"
+    ],
+    [
+     "01",
+     "chapter: 30",
+     "30 min, 14015 men, 59 draws"
+    ],
+    [
+     "02",
+     "chapter: 150",
+     "151 min, 16072 men, 62 draws"
+    ],
+    [
+     "03",
+     "chapter: 178",
+     "179 min, 15157 men, 64 draws"
+    ],
+    [
+     "04",
+     "chapter: 292",
+     "292 min, 6292 men, 46 draws"
+    ],
+    [
+     "05",
+     "chapter: 335",
+     "335 min, 19263 men, 105 draws"
+    ],
+    [
+     "06",
+     "chapter: 438",
+     "438 min, 4083 men, 49 draws"
+    ],
+    [
+     "07",
+     "chapter: 512",
+     "512 min, 4078 men, 117 draws"
+    ],
+    [
+     "08",
+     "chapter: 545",
+     "545 min, 20947 men, 99 draws"
+    ],
+    [
+     "09",
+     "spot: Kempt's line",
+     "184 min, 6389 men, 130 draws"
+    ],
+    [
+     "10",
+     "spot: Grand battery",
+     "185 min, 7714 men, 128 draws"
+    ],
+    [
+     "11",
+     "Wellington 1",
+     "10 min, 8944 men, 184 draws"
+    ],
+    [
+     "12",
+     "Wellington 2",
+     "125 min, 11829 men, 136 draws"
+    ],
+    [
+     "13",
+     "Wellington 3",
+     "455 min, 14168 men, 221 draws"
+    ],
+    [
+     "14",
+     "Napoleon 1",
+     "10 min, 19506 men, 117 draws"
+    ],
+    [
+     "15",
+     "Napoleon 2",
+     "125 min, 19222 men, 156 draws"
+    ],
+    [
+     "16",
+     "Napoleon 3",
+     "455 min, 15872 men, 129 draws"
+    ],
+    [
+     "17",
+     "Blücher 1",
+     "333 min, 16385 men, 195 draws"
+    ],
+    [
+     "18",
+     "Blücher 2",
+     "455 min, 19433 men, 164 draws"
+    ],
+    [
+     "19",
+     "Blücher 3",
+     "594 min, 5342 men, 136 draws"
+    ],
+    [
+     "20",
+     "Marshal Ney 1",
+     "283 min, 8861 men, 106 draws"
+    ],
+    [
+     "21",
+     "Marshal Ney 2",
+     "446 min, 7249 men, 141 draws"
+    ],
+    [
+     "22",
+     "Marshal Ney 3",
+     "522 min, 2696 men, 106 draws"
+    ]
+   ],
+   "errors": []
+  }
+ }
+]

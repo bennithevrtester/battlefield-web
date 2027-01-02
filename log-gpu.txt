@@ -1,0 +1,54 @@
+Timestamp               Ty Process[PID:TID]
+2027-01-02 19:31:38.887 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:38.887 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:38.887 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:38.888 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:38.889 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.055 Df com.apple.WebKit.GPU[4620:4076] [com.apple.WebKit:Loading] Received Launch Services database
+2027-01-02 19:31:39.062 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Process] 0x10c03c0c0 - GPUProcess::initializeGPUProcess:
+2027-01-02 19:31:39.071 E  com.apple.WebKit.GPU[4620:4071] [com.apple.TCC:access] send_message_with_reply_sync(): XPC_ERROR_CONNECTION_INVALID for msgID=4620.1 (function=TCCAccessRequest, service=kTCCServiceListenEvent)
+2027-01-02 19:31:39.071 E  com.apple.WebKit.GPU[4620:4071] [com.apple.TCC:access] TCCAccessRequest_block_invoke: Connection invalid
+2027-01-02 19:31:39.078 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.078 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.078 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.078 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.078 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.144 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.144 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.146 F  com.apple.WebKit.GPU[4620:4071] [com.apple.CarbonCore:sharedcache] checkinWithServer: Failed bootstrap_lookup2 for name of coreservicesd, kern_return_t=#1100/0x44c Permission denied name=com.apple.CoreServices.coreservicesd
+2027-01-02 19:31:39.149 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.149 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.149 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.149 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.149 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.162 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Process] 0x10c03c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=2
+2027-01-02 19:31:39.250 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.250 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.250 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.250 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.250 E  com.apple.WebKit.GPU[4620:4076] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.332 E  com.apple.WebKit.GPU[4620:4071] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x75c6cf0b40> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2027-01-02 19:31:39.374 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.375 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.375 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.375 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:39.375 E  com.apple.WebKit.GPU[4620:4073] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:31:41.194 Df com.apple.WebKit.GPU[4620:40a1] [com.apple.WebKit:Generic] <private>
+2027-01-02 19:31:41.488 E  com.apple.WebKit.GPU[4620:40a1] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2027-01-02 19:31:42.171 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Media] AudioSession::setCategory(27EBB0CA80024D4B) None mode = Default policy = Default
+2027-01-02 19:31:42.192 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Media] RemoteAudioDestination::RemoteAudioDestination(A34ED3218CF51B18)
+2027-01-02 19:31:42.211 E  com.apple.WebKit.GPU[4620:4076] [com.apple.audioanalytics:carc] Invalidation handler: Connection cannot be formed.
+2027-01-02 19:31:42.211 E  com.apple.WebKit.GPU[4620:4076] [com.apple.audioanalytics:carc] Reporter disconnected or already stopped. { func=stop, reporterID=19842748907521 }
+2027-01-02 19:31:43.665 E  com.apple.WebKit.GPU[4620:40a1] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2027-01-02 19:32:51.171 E  com.apple.WebKit.GPU[4620:5ab4] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:32:51.171 E  com.apple.WebKit.GPU[4620:5ab4] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:32:51.171 E  com.apple.WebKit.GPU[4620:5ab4] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:32:51.171 E  com.apple.WebKit.GPU[4620:5ab4] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:32:51.171 E  com.apple.WebKit.GPU[4620:5ab4] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:34:19.216 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Process] 0x10c03c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=6
+2027-01-02 19:34:19.225 E  com.apple.WebKit.GPU[4620:5acc] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:34:19.225 E  com.apple.WebKit.GPU[4620:5acc] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:34:20.406 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Media] AudioSession::setCategory(27EBB0CA80024D4B) None mode = Default policy = Default
+2027-01-02 19:34:20.420 E  com.apple.WebKit.GPU[4620:5acc] [com.apple.defaults:cfprefsd] Couldn't open <private> due to No such file or directory
+2027-01-02 19:34:50.645 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Media] AudioSession::setCategory(27EBB0CA80024D4B) None mode = Default policy = Default
+2027-01-02 19:34:50.652 Df com.apple.WebKit.GPU[4620:4071] [com.apple.WebKit:Process] 0x10c03c0c0 - GPUProcess::removeGPUConnectionToWebProcess: processIdentifier=2

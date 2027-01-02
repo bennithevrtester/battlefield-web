@@ -1,0 +1,180 @@
+Timestamp               Ty Process[PID:TID]
+2027-01-02 19:27:49.789 F  kernel[0:296] (IOGPUFamily) virtual bool IOGPU::start(IOService *) fMaxSingleSysMemoryPercent = 75 fMaxSysMemoryWiredSize[API] = 5010800640 fMaxSingleSysMemory = 3758096384
+2027-01-02 19:27:56.806 E  contextstored[133:2dc] [com.apple.coreduet:SharedMemoryKeyValueStore] Encountered an invalid header
+2027-01-02 19:27:59.145 E  locationd[141:5d6] [com.apple.CoreRoutine:FRAMEWORK] Encountered error while starting to monitor place inferences, error, Error Domain=RTErrorDomain Code=8 UserInfo={NSLocalizedDescription=<private>}
+2027-01-02 19:28:05.680 Df kernel[0:8aa] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WallpaperAerialsExtension [384]
+2027-01-02 19:28:05.928 Df kernel[0:90d] [com.apple.xnu:memorystatus] memorystatus: com.apple.dock.extra [381] exceeded mem limit: ActiveSoft 15 MB (non-fatal)
+2027-01-02 19:28:06.197 Df kernel[0:317] (IOSurface) IOSurfaceRootUserClient::set_gpu_policy_dict prop: <private>
+2027-01-02 19:28:08.910 Df kernel[0:a22] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WallpaperImageExtension [431]
+2027-01-02 19:28:11.515 E  corespotlightd[394:aef] [com.apple.corespotlight:default] ### DISABLING UNRESPONSIVE RECEIVER com.apple.corespotlight.receiver.images ####
+2027-01-02 19:28:12.339 E  corespotlightd[394:ac5] [com.apple.corespotlight:default] ### DISABLING UNRESPONSIVE RECEIVER com.apple.corespotlight.receiver.corespotlight ####
+2027-01-02 19:28:12.929 F  kernel[0:335] (IOGPUFamily) static OSPtr<IOGPUResource> IOGPUResource::newResourceWithOptions(IOGPU *, IOGPUDevice *, enum eIOGPUResType, uint64_t, IOByteCount, IOOptionBits, mach_vm_address_t *, IOGPUNewResourceArgs *, uint64_t &, uint64_t &): invalid arguments
+2027-01-02 19:28:12.929 F  kernel[0:335] (IOGPUFamily) static IOReturn IOGPUDeviceUserClient::s_new_resource(IOGPUDeviceUserClient *, void *, IOExternalMethodArguments *) failed to create resource
+2027-01-02 19:28:26.970 Df kernel[0:f47] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed DisplayControls [583]
+2027-01-02 19:28:27.189 Df kernel[0:f49] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WindowManagerControlsExtension [584]
+2027-01-02 19:28:27.367 Df kernel[0:f59] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ScreenshotControls [585]
+2027-01-02 19:28:28.976 Df kernel[0:eff] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WeatherWidget [573]
+2027-01-02 19:28:29.097 Df kernel[0:fa1] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ScreenTimeWidgetExtension [589]
+2027-01-02 19:28:29.302 Df kernel[0:fb5] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed JournalWidgetsSecure [590]
+2027-01-02 19:28:30.535 Df kernel[0:fee] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ScreenTimeWidgetIntentsExtension [598]
+2027-01-02 19:28:31.019 Df kernel[0:feb] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed HomeEnergyWidgetsExtension [597]
+2027-01-02 19:28:31.357 Df kernel[0:1004] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed BatteriesAvocadoWidgetExtension [601]
+2027-01-02 19:28:31.436 E  akd[532:d6e] [com.apple.authkit:core] Encountered incomplete Anisette info! { M: (null), O: (null), R: <private> }
+2027-01-02 19:28:32.473 Df kernel[0:1031] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed NewsTag [608]
+2027-01-02 19:28:32.474 Df kernel[0:1029] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed NewsToday2 [607]
+2027-01-02 19:28:32.792 Df kernel[0:ee3] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PhotosReliveWidget [517]
+2027-01-02 19:28:34.229 Df kernel[0:1071] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed NewsTodayIntents [615]
+2027-01-02 19:28:34.259 Df kernel[0:106d] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed HomeWidget [613]
+2027-01-02 19:28:34.274 Df kernel[0:106f] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WorldClockWidget [614]
+2027-01-02 19:28:34.904 E  akd[532:d80] [com.apple.authkit:core] Encountered incomplete Anisette info! { M: (null), O: (null), R: <private> }
+2027-01-02 19:28:35.355 Df kernel[0:1094] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed HomeWidgetIntentsExtension [620]
+2027-01-02 19:28:35.459 E  kernel[0:f4c] [com.apple.xnu:memorystatus] memorystatus: process MobileTimerIntents [622] opted in to both Management and ActivityTracking
+2027-01-02 19:28:35.484 Df kernel[0:1090] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed FindMyWidgetPeople [619]
+2027-01-02 19:28:35.586 Df kernel[0:1096] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed RecordWidgetExtension [621]
+2027-01-02 19:28:35.887 Df kernel[0:10ab] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed VoiceMemosSettingsWidgetExtensio [623]
+2027-01-02 19:28:36.095 Df kernel[0:10ae] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed JournalWidgets [624]
+2027-01-02 19:28:36.316 Df kernel[0:10c0] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PodcastsWidget [626]
+2027-01-02 19:28:36.378 Df kernel[0:10c9] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WeatherIntents [628]
+2027-01-02 19:28:36.511 Df kernel[0:f44] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed FindMyWidgetItems [577]
+2027-01-02 19:28:36.516 Df kernel[0:10c7] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed StocksWidget [627]
+2027-01-02 19:28:38.215 Df kernel[0:f0f] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed CalendarWidgetExtension [574]
+2027-01-02 19:28:45.825 Df kernel[0:134e] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed HostInferenceProviderService [774]
+2027-01-02 19:28:48.805 E  generativeexperiencesd[567:f23] [com.apple.generativeexperiencesruntime:Availability] Encountered error querying from Family Circle Error Domain=com.apple.family.error Code=-1004
+2027-01-02 19:28:48.809 Df generativeexperiencesd[567:f23] [com.apple.CloudSubscriptionFeatures:client] Encountered error while trying to refresh AI features, will return cached values anyway: Error Domain=CloudFeaturesLocalErrorDomain Code=12 UserInfo={NSLocalizedDescription=<private>}
+2027-01-02 19:28:49.633 Df kernel[0:1444] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SiriAUSP [784]
+2027-01-02 19:28:50.515 E  generativeexperiencesd[567:ee0] [com.apple.generativeexperiencesruntime:Availability] Encountered error querying from Family Circle Error Domain=com.apple.family.error Code=-1004
+2027-01-02 19:28:50.519 Df generativeexperiencesd[567:ee0] [com.apple.CloudSubscriptionFeatures:client] Encountered error while trying to refresh AI features, will return cached values anyway: Error Domain=CloudFeaturesLocalErrorDomain Code=12 UserInfo={NSLocalizedDescription=<private>}
+2027-01-02 19:28:50.593 Df kernel[0:145e] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed MacinTalkAUSP [797]
+2027-01-02 19:28:52.902 E  parsecd[454:b6c] [com.apple.amp.iTunesCloud:Subscription] <ICMusicSubscriptionStatusMonitor: 0x7b96c85dc0; identity = <ICUserIdentity 0x7b96c85740: [Autoupdating Active Account]>; observersCount = 1>: Did complete <ICMusicSubscriptionStatusRequest: 0x7b96c0d680; storeRequestContext = <ICStoreRequestContext: 0x1035402c0 [parsecd/1.0; <ICUserIdentity 0x7b96c854c0: [Active Account: <signed out
+2027-01-02 19:28:52.953 E  itunescloudd[496:bce] [com.apple.amp.iTunesCloud:Default] <ICURLBagProvider: 0x7bb0cd4af0> Encountered error creating cache directory at /Users/runner/Library/Application Support/com.apple.iTunesCloud/URLBags/itunescloudd. error=Error Domain=NSCocoaErrorDomain Code=513 "You don’t have permission to save the file “itunescloudd” in the folder “URLBags”." UserInfo={NSFilePath=/Users/runner/Lib
+2027-01-02 19:28:53.284 Df kernel[0:14db] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed KonaSynthesizer [809]
+2027-01-02 19:28:53.300 Df kernel[0:14dd] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed MauiAUSP [810]
+2027-01-02 19:28:53.324 Df kernel[0:14df] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WardaSynthesizer [811]
+2027-01-02 19:28:56.193 E  parsecd[454:b61] [com.apple.amp.iTunesCloud:Subscription] <ICMusicSubscriptionStatusMonitor: 0x7b96c85dc0; identity = <ICUserIdentity 0x7b96c85740: [Autoupdating Active Account]>; observersCount = 1>: Did complete <ICMusicSubscriptionStatusRequest: 0x7b96e31230; storeRequestContext = <ICStoreRequestContext: 0x7b96de4150 [parsecd/1.0; <ICUserIdentity 0x7b96e60680: [Active Account: <signed ou
+2027-01-02 19:29:04.331 Df kernel[0:1738] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PlaceholderSettingsSearchTermsIn [953]
+2027-01-02 19:29:10.804 Df kernel[0:180b] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WallpaperSettingsIntents [1016]
+2027-01-02 19:29:12.864 E  seld[335:177c] [com.apple.nfc:Logging] -[NFHardwareManager controllerInfoWithError:]_block_invoke:412 Error Domain=nfcd Code=58 "Unresponsive hardware" UserInfo={NSLocalizedDescription=Unresponsive hardware}
+2027-01-02 19:29:14.269 E  kernel[0:2c8] [com.apple.xnu:memorystatus] memorystatus: systemstats [1082] is neither clean (0x0) nor assertion-less (0x80) and cannot therefore be idle - overriding to pri 30
+2027-01-02 19:29:17.718 E  passd[1084:1a73] [com.apple.nfc:Logging] -[NFHardwareManager controllerInfoWithError:]_block_invoke:412 Error Domain=nfcd Code=58 "Unresponsive hardware" UserInfo={NSLocalizedDescription=Unresponsive hardware}
+2027-01-02 19:29:18.557 Df kernel[0:1b3a] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed DesktopSettingsIntents [1342]
+2027-01-02 19:29:18.708 Df kernel[0:1b51] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed DoNotDisturbAppIntents [1346]
+2027-01-02 19:29:19.117 Df kernel[0:1b73] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SoftwareUpdateSettingsExtensionI [1359]
+2027-01-02 19:29:19.560 Df kernel[0:1be6] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed WiFiMacSettingsIntents [1431]
+2027-01-02 19:29:22.192 Df kernel[0:1c5a] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed DateTimeIntentsExtension [1475]
+2027-01-02 19:29:23.996 Df kernel[0:1cbf] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed CalendarIntentsExtension [1510]
+2027-01-02 19:29:24.161 Df kernel[0:1cc7] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SafariLinkExtension [1511]
+2027-01-02 19:29:24.393 Df kernel[0:1ccd] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed MessagesActionExtension [1512]
+2027-01-02 19:29:24.805 Df kernel[0:966] [com.apple.xnu:memorystatus] memorystatus: linkd [354] exceeded mem limit: ActiveSoft 15 MB (non-fatal)
+2027-01-02 19:29:25.440 Df kernel[0:1d03] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed StorageSettingsIntentsExtension [1516]
+2027-01-02 19:29:26.099 Df kernel[0:1d16] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SiriSetupSettingsIntents [1518]
+2027-01-02 19:29:26.317 Df kernel[0:1d2a] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed KeyboardSettingsIntents [1519]
+2027-01-02 19:29:42.724 Df kernel[0:1e8d] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PCCAgentClientExtension [1601]
+2027-01-02 19:29:46.466 Df kernel[0:202d] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed NotificationsSettingsIntents [1749]
+2027-01-02 19:29:46.763 Df kernel[0:2033] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed FamilyIntents [1750]
+2027-01-02 19:29:46.836 E  systemsettingsagent[413:202a] [com.apple.Settings.Host:Link Services] Encountered Error while executing query for AppEntity 'FamilySettingsDeepLink', AppIntent 'OpenFamilySettings': Error Domain=com.apple.family.error Code=-1004 "The operation couldn’t be completed. (com.apple.family.error error -1004.)" UserInfo={NSLocalizedDescription=The operation couldn’t be completed. (com.apple.family
+2027-01-02 19:29:47.098 E  systemsettingsagent[413:1b36] [com.apple.Settings.Host:Link Services] Encountered Error while executing query for AppEntity 'FamilySubscriptionsDeepLink', AppIntent 'OpenFamilySubscriptions': Error Domain=com.apple.family.error Code=-1004 "The operation couldn’t be completed. (com.apple.family.error error -1004.)" UserInfo={NSLocalizedDescription=The operation couldn’t be completed. (com.ap
+2027-01-02 19:29:47.132 Df kernel[0:203d] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed TrackpadIntentsExtension [1752]
+2027-01-02 19:29:47.249 Df kernel[0:2043] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed VpnSettingsIntents [1753]
+2027-01-02 19:29:47.326 E  systemsettingsagent[413:2024] [com.apple.Settings.Host:Link Services] Encountered Error while executing query for AppEntity 'NotificationSummarizationEntity', AppIntent 'OpenNotificationSummarizationEntity': Error Domain=NotificationsSettingsIntents.NotificationSummarizationEntity.NotificationSummarizationError Code=0 "The operation couldn’t be completed. (NotificationsSettingsIntents.Notif
+2027-01-02 19:29:47.362 Df kernel[0:2048] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed BluetoothSettingsAppIntentsWidge [1754]
+2027-01-02 19:29:47.472 Df kernel[0:2051] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ControlCenterSettingsIntents [1755]
+2027-01-02 19:29:47.591 Df kernel[0:2055] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed AppleAccountIntents_macOS [1756]
+2027-01-02 19:29:47.764 Df kernel[0:205f] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed StartupDiskWidgetExtension [1757]
+2027-01-02 19:29:48.249 Df kernel[0:206c] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed GameControllerSettingsIntents [1759]
+2027-01-02 19:29:48.497 Df kernel[0:2072] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ClassKitAppIntents [1760]
+2027-01-02 19:29:48.638 Df kernel[0:2079] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ScreenTimeAppIntentsExtension [1761]
+2027-01-02 19:29:48.870 E  systemsettingsagent[413:2024] [com.apple.Settings.Host:Link Services] Encountered Error while executing query for AppEntity 'FamilyMemberDetailsDeepLink', AppIntent 'OpenFamilyMemberSettings': Error Domain=com.apple.family.error Code=-1004 "The operation couldn’t be completed. (com.apple.family.error error -1004.)" UserInfo={NSLocalizedDescription=The operation couldn’t be completed. (com.a
+2027-01-02 19:29:49.120 Df kernel[0:208b] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ProfilesSettingsIntents [1763]
+2027-01-02 19:29:49.342 Df kernel[0:2090] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed AccountsUISettingsAppIntents [1764]
+2027-01-02 19:29:49.616 Df kernel[0:2094] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ClassroomDeviceExpert [1765]
+2027-01-02 19:29:50.470 Df kernel[0:20a4] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PasswordSettingsAppIntentsExtens [1768]
+2027-01-02 19:29:50.910 Df kernel[0:20ac] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed CDsAndDvDsSettingsIntents [1769]
+2027-01-02 19:29:51.155 E  systemsettingsagent[413:1b36] [com.apple.Settings.Host:Link Services] Encountered Error while executing query for AppEntity 'SetupFamilyDeepLink', AppIntent 'OpenFamilySetup': Error Domain=com.apple.family.error Code=-1004 "The operation couldn’t be completed. (com.apple.family.error error -1004.)" UserInfo={NSLocalizedDescription=The operation couldn’t be completed. (com.apple.family.error
+2027-01-02 19:29:51.245 Df kernel[0:20b5] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SpotlightSettingsIntentsExtensio [1771]
+2027-01-02 19:29:51.554 Df kernel[0:20be] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed MouseIntentsExtension [1772]
+2027-01-02 19:29:51.711 Df kernel[0:20c7] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed InternationalSettingsExtension [1773]
+2027-01-02 19:29:51.857 Df kernel[0:20cd] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed GameCenterSettingsSearchExtensio [1774]
+2027-01-02 19:29:52.020 Df kernel[0:20d1] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed AccessibilitySettingsSearchExten [1775]
+2027-01-02 19:29:52.497 Df kernel[0:2023] [com.apple.xnu:memorystatus] memorystatus: systemsettingsagent [413] exceeded mem limit: ActiveSoft 15 MB (non-fatal)
+2027-01-02 19:29:54.433 Df kernel[0:21f3] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed TimeMachineSettingsIntents [1897]
+2027-01-02 19:29:54.642 Df kernel[0:21f9] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed BiometricsAndPasswordSettingsApp [1898]
+2027-01-02 19:29:54.922 Df kernel[0:2200] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed PrefPaneSearchIntent [1899]
+2027-01-02 19:29:55.063 Df kernel[0:2209] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed BatterySettingsIntentsExtension [1900]
+2027-01-02 19:30:28.670 Df launchd[1:f8f] [pid/2702 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.WebContent
+2027-01-02 19:30:29.056 E  kernel[0:2524] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [2704] opted in to both Management and ActivityTracking
+2027-01-02 19:30:29.068 Df launchd[1:f8f] [pid/2702 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.Networking
+2027-01-02 19:30:29.081 Df kernel[0:2b1e] [com.apple.xnu:virtual-memory] vm: com.apple.WebKit[2708] triggered unnest of range 0x1f8000000->0x1fc000000 of DYLD shared region in VM map 0x7dee9e26dc4296a7. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+2027-01-02 19:30:29.097 E  kernel[0:2b21] ERROR: [com.apple.WebKit.Networking:2708] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:30:29.101 E  kernel[0:2524] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.Networking [2708] opted in to both Management and ActivityTracking
+2027-01-02 19:30:31.514 Df launchd[1:2838] [pid/2712 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.WebContent
+2027-01-02 19:30:31.632 E  kernel[0:2aa7] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [2714] opted in to both Management and ActivityTracking
+2027-01-02 19:30:31.637 Df launchd[1:2838] [pid/2712 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.Networking
+2027-01-02 19:30:31.670 E  kernel[0:2aa5] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [2716] opted in to both Management and ActivityTracking
+2027-01-02 19:30:31.681 E  kernel[0:2b70] ERROR: [com.apple.WebKit.Networking:2717] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:30:31.701 E  kernel[0:2aa5] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.Networking [2717] opted in to both Management and ActivityTracking
+2027-01-02 19:30:46.396 Df launchd[1:1f1] [pid/2702 [nsattributedstr]:] service inactive: com.apple.WebKit.WebContent.A2282AD1-5CA5-4000-8CD7-0293B56F2F95
+2027-01-02 19:30:46.557 Df launchd[1:f8f] [pid/2702 [nsattributedstr]:] service inactive: com.apple.WebKit.Networking.69492A60-EFF3-4705-BF82-C26FEF8A8ED5
+2027-01-02 19:30:53.834 Df launchd[1:1f1] [pid/2712 [nsattributedstr]:] service inactive: com.apple.WebKit.WebContent.88C21BA4-C6BB-4F4E-AB1C-98B05C4D9455
+2027-01-02 19:31:08.679 Df launchd[1:40b] [pid/2712 [nsattributedstr]:] service inactive: com.apple.WebKit.WebContent.BEF39610-DC11-4FE7-904B-C6DF1FB625B2
+2027-01-02 19:31:08.757 Df launchd[1:40b] [pid/2712 [nsattributedstr]:] service inactive: com.apple.WebKit.Networking.7AD5BE97-3BF7-4C8F-A351-85BD1284B73A
+2027-01-02 19:31:18.225 E  imagent[419:99b] [com.apple.Messages:MiCSync] Encountered error during previous sync, not attempting to re-schedule asset download sync
+2027-01-02 19:31:31.939 Df launchd[1:3ca5] [pid/4510 [Safari]:] Service stub initialized for com.apple.WebKit.WebContent
+2027-01-02 19:31:33.494 Df launchd[1:40b] [pid/4566 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.WebContent
+2027-01-02 19:31:33.561 E  kernel[0:3ede] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [4568] opted in to both Management and ActivityTracking
+2027-01-02 19:31:33.561 Df launchd[1:40b] [pid/4566 [nsattributedstr]:] Service stub initialized for com.apple.WebKit.Networking
+2027-01-02 19:31:33.590 E  kernel[0:3f4e] ERROR: [com.apple.WebKit.Networking:4569] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:31:33.727 E  kernel[0:3ede] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.Networking [4569] opted in to both Management and ActivityTracking
+2027-01-02 19:31:34.857 E  kernel[0:3a8f] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [4571] opted in to both Management and ActivityTracking
+2027-01-02 19:31:34.877 E  kernel[0:3f8a] ERROR: [com.apple.WebKit.Networking:4572] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:31:34.893 E  kernel[0:3ede] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.Networking [4572] opted in to both Management and ActivityTracking
+2027-01-02 19:31:34.962 E  kernel[0:3a8f] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [4556] opted in to both Management and ActivityTracking
+2027-01-02 19:31:35.255 Df launchd[1:3ca5] [pid/4510 [Safari]:] Service stub initialized for com.apple.WebKit.Networking
+2027-01-02 19:31:35.351 E  kernel[0:3fc1] ERROR: [com.apple.WebKit.Networking:4577] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:31:35.457 E  kernel[0:3daf] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.Networking [4577] opted in to both Management and ActivityTracking
+2027-01-02 19:31:38.840 Df launchd[1:3ca6] [pid/4510 [Safari]:] Service stub initialized for com.apple.WebKit.GPU
+2027-01-02 19:31:38.843 Df Safari[4510:3ce9] [com.apple.WebKit:ProcessSuspension] 0x11fdec400 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2027-01-02 19:31:38.877 E  kernel[0:4072] ERROR: [com.apple.WebKit.GPU:4620] EXC_GUARD AST: type=0x1 flavor=0x0 target=0x0 code=0x2000000000000000 subcode=0x0
+2027-01-02 19:31:38.881 Df Safari[4510:3ce9] [com.apple.WebKit:Process] 0x11fdec400 - GPUProcessProxy::didFinishLaunching:
+2027-01-02 19:31:38.881 Df Safari[4510:3ce9] [com.apple.WebKit:Process] 0x11fdec400 - GPUProcessProxy::connectionWillOpen:
+2027-01-02 19:31:38.893 E  kernel[0:3a90] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.GPU [4620] opted in to both Management and ActivityTracking
+2027-01-02 19:31:39.806 Df kernel[0:40b9] [com.apple.xnu:virtual-memory] vm: com.apple.WebKit[4625] triggered unnest of range 0x1f8000000->0x1fc000000 of DYLD shared region in VM map 0xdc90529599f890a5. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+2027-01-02 19:31:39.947 E  kernel[0:3cf6] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [4625] opted in to both Management and ActivityTracking
+2027-01-02 19:31:41.265 E  kernel[0:3a90] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [4648] opted in to both Management and ActivityTracking
+2027-01-02 19:31:41.518 Df launchd[1:3ca5] [pid/4510 [Safari]:] service inactive: com.apple.WebKit.WebContent.94ACBD91-5367-4D39-A206-F3CB6D14BD47
+2027-01-02 19:31:50.013 Df launchd[1:3ca6] [pid/4566 [nsattributedstr]:] service inactive: com.apple.WebKit.WebContent.F2FFFDB3-1E2B-403D-A93B-F35CB8E504AE
+2027-01-02 19:31:50.065 Df launchd[1:f8f] [pid/2712 [nsattributedstr]:] service inactive: com.apple.WebKit.WebContent.E24FB6D2-6392-45FC-BC75-5A69D7CD7B74
+2027-01-02 19:31:50.197 Df launchd[1:3ca5] [pid/4566 [nsattributedstr]:] service inactive: com.apple.WebKit.Networking.F6DF5548-527C-40CF-9062-BC43540CE588
+2027-01-02 19:31:50.376 Df launchd[1:3ca5] [pid/2712 [nsattributedstr]:] service inactive: com.apple.WebKit.Networking.628C31E0-391A-47C6-B40A-21D82C100B58
+2027-01-02 19:32:27.841 E  generativeexperiencesd[567:5345] [com.apple.generativeexperiencesruntime:Availability] Encountered error querying from Family Circle Error Domain=com.apple.family.error Code=-1004
+2027-01-02 19:32:27.847 Df generativeexperiencesd[567:5345] [com.apple.CloudSubscriptionFeatures:client] Encountered error while trying to refresh AI features, will return cached values anyway: Error Domain=CloudFeaturesLocalErrorDomain Code=12 UserInfo={NSLocalizedDescription=<private>}
+2027-01-02 19:33:17.239 Df kernel[0:6a62] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed CloudWorker [8003]
+2027-01-02 19:33:17.618 Df kernel[0:6a7f] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed AssetMetrics [8011]
+2027-01-02 19:33:18.283 E  kernel[0:601b] [com.apple.xnu:memorystatus] memorystatus: process ODDIMetricsExtension [8020] opted in to both Management and ActivityTracking
+2027-01-02 19:33:19.182 E  kernel[0:65d6] [com.apple.xnu:memorystatus] memorystatus: process SearchUploadWorker [8051] opted in to both Management and ActivityTracking
+2027-01-02 19:33:22.820 E  kernel[0:601d] [com.apple.xnu:memorystatus] memorystatus: process SafariBrowsingAssistantWorker [8566] opted in to both Management and ActivityTracking
+2027-01-02 19:33:24.575 E  kernel[0:601b] [com.apple.xnu:memorystatus] memorystatus: process com.apple.mlhost.TelemetryWorker [8662] opted in to both Management and ActivityTracking
+2027-01-02 19:33:25.353 E  kernel[0:5ad8] [com.apple.xnu:memorystatus] memorystatus: process SafariSearchUploadWorker [8694] opted in to both Management and ActivityTracking
+2027-01-02 19:33:26.371 E  kernel[0:5ad8] [com.apple.xnu:memorystatus] memorystatus: process ODDFeatureDigestsExtension [8729] opted in to both Management and ActivityTracking
+2027-01-02 19:33:26.553 Df kernel[0:7160] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed UnilogTelemetryWorker [8730]
+2027-01-02 19:33:27.045 E  kernel[0:6a60] [com.apple.xnu:memorystatus] memorystatus: process ODDIPoirotMetricsExtension [8731] opted in to both Management and ActivityTracking
+2027-01-02 19:33:27.809 Df kernel[0:71ac] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed AssetMetricsExtension [8737]
+2027-01-02 19:33:28.099 E  kernel[0:6a60] [com.apple.xnu:memorystatus] memorystatus: process BitacoraWorker [8738] opted in to both Management and ActivityTracking
+2027-01-02 19:33:28.297 Df kernel[0:71ba] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed FedStatsPluginStatic [8739]
+2027-01-02 19:33:28.716 E  kernel[0:68e8] [com.apple.xnu:memorystatus] memorystatus: process PnROnDeviceWorker [8743] opted in to both Management and ActivityTracking
+2027-01-02 19:33:28.973 Df kernel[0:71cd] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed UnilogAnalytics [8744]
+2027-01-02 19:33:29.207 Df kernel[0:71d5] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed DevicePropertiesExtension [8745]
+2027-01-02 19:33:29.511 Df kernel[0:71e0] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SiriUploadWorker [8749]
+2027-01-02 19:33:29.700 E  kernel[0:68e8] [com.apple.xnu:memorystatus] memorystatus: process MediaMLExtension [8751] opted in to both Management and ActivityTracking
+2027-01-02 19:33:31.081 E  kernel[0:5ad8] [com.apple.xnu:memorystatus] memorystatus: process SafariSearchUploadWorker [8756] opted in to both Management and ActivityTracking
+2027-01-02 19:33:32.765 Df kernel[0:726e] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed SiriSuggestionsLightHousePlugin [8766]
+2027-01-02 19:33:33.234 E  kernel[0:5ad8] [com.apple.xnu:memorystatus] memorystatus: process SafariUsageRetentionExtension [8771] opted in to both Management and ActivityTracking
+2027-01-02 19:33:34.890 Df kernel[0:7391] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed MessagesAnalyticsWorker [8885]
+2027-01-02 19:33:47.612 E  kernel[0:65d6] [com.apple.xnu:memorystatus] memorystatus: process SearchUploadWorker [9196] opted in to both Management and ActivityTracking
+2027-01-02 19:33:47.890 E  kernel[0:7425] [com.apple.xnu:memorystatus] memorystatus: process SiriUploadWorker [9201] opted in to both Management and ActivityTracking
+2027-01-02 19:33:47.939 E  kernel[0:6a60] [com.apple.xnu:memorystatus] memorystatus: process SearchUploadWorker [9202] opted in to both Management and ActivityTracking
+2027-01-02 19:33:48.559 E  kernel[0:601b] [com.apple.xnu:memorystatus] memorystatus: process ODDIExperimentationExtension [9207] opted in to both Management and ActivityTracking
+2027-01-02 19:34:07.328 Df kernel[0:817b] [com.apple.xnu:memorystatus] memorystatus: Denying dirty-tracking opt-in for managed ODDIPoirotExperimentationExtensi [10046]
+2027-01-02 19:34:19.192 Df kernel[0:86d5] [com.apple.xnu:virtual-memory] vm: com.apple.WebKit[10482] triggered unnest of range 0x1f8000000->0x1fc000000 of DYLD shared region in VM map 0xec2aed1009cdde2d. While not abnormal for debuggers, this increases system memory footprint until the target exits.
+2027-01-02 19:34:19.196 Df Safari[4510:3ce9] [com.apple.WebKit:ProcessSuspension] 0x11fdec400 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2027-01-02 19:34:19.237 E  kernel[0:8177] [com.apple.xnu:memorystatus] memorystatus: process com.apple.WebKit.WebContent [10482] opted in to both Management and ActivityTracking
+2027-01-02 19:34:50.668 Df launchd[1:3ca5] [pid/4510 [Safari]:] service inactive: com.apple.WebKit.WebContent.B5E8C6F2-524A-44C8-9A00-B5B87A34846D

@@ -1,0 +1,36 @@
+/Library/Logs/DiagnosticReports:
+total 17504
+drwxrwx---  25 root  _analyticsusers      800 Jan  2 19:30 .
+drwxr-xr-x   8 root  wheel                256 Oct  5 04:11 ..
+-rw-rw----@  1 root  _analyticsusers    20260 Dec 16 12:50 bsdtar_2026-12-16-125052_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers     3856 Dec 16 12:20 cp_2026-12-16-122056_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers    13791 Dec 16 12:21 curl_2026-12-16-122151_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers     8223 Dec 16 12:53 curl_2026-12-16-125306_Ankas-Virtual-Machine.diag
+drwxrwx---   2 root  _analyticsusers       64 Oct  5 04:11 DiagnosticLogs
+-rw-rw----@  1 root  _analyticsusers    23881 Dec 16 12:57 ditto_2026-12-16-125714_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers    29858 Dec 16 12:13 ExcUserFault_nsattributedstringagent-2026-12-16-041334.ips
+-rw-rw----@  1 root  _analyticsusers    30116 Dec 16 12:19 ExcUserFault_nsattributedstringagent-2026-12-16-121909.ips
+-rw-rw----@  1 root  _analyticsusers    30565 Dec 16 12:52 ExcUserFault_nsattributedstringagent-2026-12-16-125223.ips
+-rw-rw----@  1 root  _analyticsusers    30465 Jan  2 19:30 ExcUserFault_nsattributedstringagent-2027-01-02-193034.ips
+-rw-rw----@  1 root  _analyticsusers     4238 Jan  2 19:30 git_2027-01-02-193015_sat12-bq161-89368cbb-f8af-4361-975d-9cdfeabc353c-7AE91DF80337.diag
+-rw-rw----@  1 root  _analyticsusers   234469 Oct  5 04:12 JetsamEvent-2026-10-04-211230.ips
+-rw-rw----@  1 root  _analyticsusers    94660 Dec 16 12:59 mds_stores_2026-12-16-125943_Ankas-Virtual-Machine.diag
+drwxrwx---   2 root  _analyticsusers       64 Oct  5 04:14 Retired
+-rw-rw----@  1 root  _analyticsusers  1788436 Oct  5 04:16 shutdown_stall_2026-10-04-211635_Ankas-Virtual-Machine.shutdownStall
+-rw-rw----@  1 root  _analyticsusers  1474248 Oct  5 04:19 shutdown_stall_2026-10-04-211916_Ankas-Virtual-Machine.shutdownStall
+-rw-rw----@  1 root  _analyticsusers  1468692 Oct  5 04:21 shutdown_stall_2026-10-04-212155_Ankas-Virtual-Machine.shutdownStall
+-rw-rw----@  1 root  _analyticsusers  1782394 Dec 16 12:50 shutdown_stall_2026-12-16-125007_Ankas-Virtual-Machine.shutdownStall
+-rw-rw----@  1 root  _analyticsusers  1784331 Dec 16 13:07 shutdown_stall_2026-12-16-130745_Ankas-Virtual-Machine.shutdownStall
+-rw-rw----@  1 root  _analyticsusers    44475 Dec 16 12:33 STExtractionService.privileged_2026-12-16-123236_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers     8901 Dec 16 12:44 STExtractionService.privileged_2026-12-16-124412_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers    33415 Dec 16 12:14 system_installd_2026-12-16-041441_Ankas-Virtual-Machine.diag
+-rw-rw----@  1 root  _analyticsusers     7274 Dec 16 12:31 unxip_2026-12-16-123102_Ankas-Virtual-Machine.diag
+
+/Users/runner/Library/Logs/DiagnosticReports:
+total 264
+drwxrwx---   6 runner  _analyticsusers    192 Jan  2 19:31 .
+drwxr-xr-x@ 12 runner  staff              384 Jan  2 19:33 ..
+-rw-------@  1 runner  _analyticsusers  32410 Dec 16 12:16 ExcUserFault_nsattributedstringagent-2026-12-16-041605.ips
+-rw-------@  1 runner  _analyticsusers  45235 Dec 16 12:52 ExcUserFault_nsattributedstringagent-2026-12-16-125224.ips
+-rw-------@  1 runner  _analyticsusers  32159 Jan  2 19:31 ExcUserFault_nsattributedstringagent-2027-01-02-193143.ips
+-rw-------@  1 runner  _analyticsusers  17470 Dec 16 13:01 SimLaunchHost.arm64-2026-12-16-130139.ips
