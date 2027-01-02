@@ -326,6 +326,7 @@ export class Player {
     if (S.shadows && (o[19] || this.cast)) { const at = slot; this.cast = o[19]; for (let i = 0; i < cas.n; i++) this.view(slot++, { time, VP: cas.L[i], bias: cas.bias[i], eye: head.eye, light: S.sun, soft: [1, 0, 0, 0] });
       shaded = true; const pass = enc.beginRenderPass({ colorAttachments: [], ...stamps(0), depthStencilAttachment: { view: this.shadowMap.tex.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' } });
       for (let i = 0; i < cas.n; i++) { pass.setViewport(cas.at[i][0], cas.at[i][1], cas.tile, cas.tile, 0, 1); pass.setScissorRect(cas.at[i][0], cas.at[i][1], cas.tile, cas.tile); this.run(pass, B, at + i, o[18], o[19]); } pass.end(); }
+    this.near.shine(enc);
     // 3. the picture, once for each eye
     const msaa = this.samples > 1;
     views.forEach((v, e) => {
