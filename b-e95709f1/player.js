@@ -52,13 +52,13 @@ export class Player {
     let adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', xrCompatible: true }).catch(() => null);
     if (!adapter) adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (!adapter) throw new Error('This browser gives no graphics adapter for WebGPU.');
-    const want = ['texture-compression-astc'].filter(f => adapter.features.has(f) && !(opts.without || []).includes(f));
+    const want = ['texture-compression-astc', 'timestamp-query'].filter(f => adapter.features.has(f) && !(opts.without || []).includes(f));
     const lim = {}; for (const k of ['maxSampledTexturesPerShaderStage', 'maxSamplersPerShaderStage', 'maxStorageBuffersPerShaderStage', 'maxTextureArrayLayers', 'maxBufferSize', 'maxStorageBufferBindingSize', 'maxUniformBufferBindingSize', 'maxTextureDimension2D', 'maxTextureDimension3D']) lim[k] = adapter.limits[k];
     const dev = this.device = await adapter.requestDevice({ requiredFeatures: want, requiredLimits: lim });
     this.features = new Set(want); this.adapter = adapter; this.astc = this.features.has('texture-compression-astc'); dev.lost.then(i => { this.lost = (i.reason ? i.reason + ': ' : '') + (i.message || 'no reason given'); this.onlost && this.onlost(this.lost); });
     dev.onuncapturederror = e => { if (this.errors.length < 40) this.errors.push(e.error.message); console.error('WebGPU: ' + e.error.message); };
     this.depthFormat = 'depth32float'; this.colorFormat = navigator.gpu.getPreferredCanvasFormat() + '-srgb';          // (exactly what the pictures of a Vision Pro's eyes are made of: Safari hands our depth on to them, and one set of programs serves the page and the headset)
-    this.samples = opts.samples === 1 ? 1 : 4;
+    this.samples = opts.samples === 1 ? 1 : 4; this.times = [0, 0, 0]; if (this.features.has('timestamp-query')) { try { this.watch = { set: dev.createQuerySet({ type: 'timestamp', count: 6 }), buf: dev.createBuffer({ size: 48, usage: U.QUERY_RESOLVE | U.COPY_SRC }), read: dev.createBuffer({ size: 48, usage: U.COPY_DST | U.MAP_READ }), busy: false }; } catch (e) { this.watch = null; } }
     [this.index, this.progs, this.code] = await Promise.all([this.get('index.json').then(r => r.json()), this.get('programs.json').then(r => r.json()), this.get('app.wasm').then(r => r.arrayBuffer()).then(b => WebAssembly.compile(b))]);
     this.root = new URL(this.index.root || '.', this.base).href; this.store = null; if (this.index.names && typeof caches !== 'undefined') { try { this.store = await caches.open('battlefield'); this.tidy(); } catch (e) { this.store = null; } }          // (files that stay on the device: named by their contents, so they never grow old)
     this.viewLayout = dev.createBindGroupLayout({ entries: [{ binding: 0, visibility: SS.VERTEX | SS.FRAGMENT | SS.COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true } }] });
@@ -291,10 +291,14 @@ export class Player {
     return out;
   }
 
+  // How long the chip itself works on the shadows and on each eye, where the browser tells it: looked at now and then, in thousandths of a second
+  timed() {
+    const W = this.watch; W.busy = true; Promise.resolve().then(() => W.read.mapAsync(GPUMapMode.READ)).then(() => { const t = new BigUint64Array(W.read.getMappedRange().slice(0)); W.read.unmap(); for (let k = 0; k + W.from < 3; k++) { const i = k + W.from, d = Number(t[2 * k + 1] - t[2 * k]) / 1e6; if (t[2 * k] && d >= 0 && d < 1000) this.times[i] = this.times[i] ? this.times[i] * .7 + d * .3 : d; } W.busy = false; }, () => { this.watch = null; });
+  }
   // The pictures of a frame. views: [{ V, P (as OpenGL has it), eye, color: a view the finished picture goes to, w, h }]; head: { eye, ahead } of the middle between the eyes.
   draw(B, views, head, opts = {}) {
     const dev = this.device, o = B.Out, info = B.Info, T = (B.clock = (B.clock || 60) + (opts.dt || 0)), time = [T / 20, T, T * 2, T * 3], S = { scale: B.In[8], sun: [info[26], info[27], info[28]], shadows: o[28] > 0 }, cas = this.cascades(S, head.eye, head.ahead); let slot = 0; const enc = dev.createCommandEncoder(), I = this.viewCpu; I.fill(0);
-    const common = { time, shadow: cas.flat, ball0: cas.balls[0], ball1: cas.balls[1], ball2: cas.balls[2], ball3: cas.balls[3], radii: cas.radii, mapSize: cas.size, params: cas.params }; B.frames++;
+    const common = { time, shadow: cas.flat, ball0: cas.balls[0], ball1: cas.balls[1], ball2: cas.balls[2], ball3: cas.balls[3], radii: cas.radii, mapSize: cas.size, params: cas.params }; B.frames++; const clocked = this.watch && !this.watch.busy && B.frames % 30 === 0 && !opts.black, stamps = i => (clocked && i < 3 ? { timestampWrites: { querySet: this.watch.set, beginningOfPassWriteIndex: 2 * i, endOfPassWriteIndex: 2 * i + 1 } } : {}); let shaded = false;
     // 1. what is computed (light in the air, sparks and dust) and the pictures beside the main one (the mirror in the water)
     const first = slot++; this.view(first, { ...common, eye: head.eye, soft: cas.soft }); let mirror = 0;
     for (let k = 0; k < o[4]; k++) { const c = B.C.subarray(k * 12, k * 12 + 12);
@@ -307,17 +311,17 @@ export class Player {
     // 2. the shadow maps
     // (Where nothing near throws a shadow the picture is wiped once: the shadow of the ship one has just left does not stay on the beach.)
     if (S.shadows && (o[19] || this.cast)) { const at = slot; this.cast = o[19]; for (let i = 0; i < cas.n; i++) this.view(slot++, { time, VP: cas.L[i], bias: cas.bias[i], eye: head.eye, light: S.sun, soft: [1, 0, 0, 0] });
-      const pass = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: this.shadowMap.tex.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' } });
+      shaded = true; const pass = enc.beginRenderPass({ colorAttachments: [], ...stamps(0), depthStencilAttachment: { view: this.shadowMap.tex.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' } });
       for (let i = 0; i < cas.n; i++) { pass.setViewport(cas.at[i][0], cas.at[i][1], cas.tile, cas.tile, 0, 1); pass.setScissorRect(cas.at[i][0], cas.at[i][1], cas.tile, cas.tile); this.run(pass, B, at + i, o[18], o[19]); } pass.end(); }
     // 3. the picture, once for each eye
     const msaa = this.samples > 1;
     views.forEach((v, e) => {
       const P = M4.gpu(v.P), n = v.P[11] / (v.P[10] - 1), f = v.P[11] / (v.P[10] + 1), s = slot++; this.view(s, { ...common, VP: M4.mul(P, v.V), V: v.V, P, eye: v.eye, screen: [v.w, v.h, 1 + 1 / v.w, 1 + 1 / v.h], lens: [-1, n, f, 1 / f], soft: cas.soft });
       const tw = v.tw || v.w, th = v.th || v.h, passing = TU.RENDER_ATTACHMENT | (TU.TRANSIENT_ATTACHMENT || 0), color = msaa ? this.sized('c' + this.colorFormat, tw, th, () => dev.createTexture({ size: [tw, th], format: this.colorFormat, sampleCount: this.samples, usage: passing })) : null, depth = this.sized('d', tw, th, () => dev.createTexture({ size: [tw, th], format: this.depthFormat, sampleCount: this.samples, usage: passing }));          // (the eyes are drawn one after the other: they share the working pictures, which on Apple's chips take no memory at all if the browser says so)
-      const pass = enc.beginRenderPass({ colorAttachments: [msaa ? { view: color.createView(), resolveTarget: v.color, clearValue: [0.02, 0.02, 0.03, 1], loadOp: 'clear', storeOp: 'discard' } : { view: v.color, clearValue: [0.02, 0.02, 0.03, 1], loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: depth.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' } });
+      const pass = enc.beginRenderPass({ ...stamps(1 + e), colorAttachments: [msaa ? { view: color.createView(), resolveTarget: v.color, clearValue: [0.02, 0.02, 0.03, 1], loadOp: 'clear', storeOp: 'discard' } : { view: v.color, clearValue: [0.02, 0.02, 0.03, 1], loadOp: 'clear', storeOp: 'store' }], depthStencilAttachment: { view: depth.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' } });
       if (v.port) pass.setViewport(v.port[0], v.port[1], v.port[2], v.port[3], 0, 1); if (!opts.black) this.run(pass, B, s, o[20], o[21] + o[22] + o[23]); if (opts.extra) opts.extra(pass, v, e); if (opts.veil) this.over(pass, 'veil'); pass.end();
     });
-    dev.queue.writeBuffer(this.viewGpu, 0, I); return enc;
+    if (clocked) { const W = this.watch; for (const [i, n] of shaded ? [[0, 2 + 2 * views.length]] : [[2, 2 * views.length]]) enc.resolveQuerySet(W.set, i, Math.min(n, 6 - i), W.buf, 0); enc.copyBufferToBuffer(W.buf, 0, W.read, 0, 48); W.from = shaded ? 0 : 1; this.timed(); } dev.queue.writeBuffer(this.viewGpu, 0, I); return enc;
   }
   run(pass, B, slot, from, n) {
     let last = null, vb = null, ib = null, grp = -1, off = -1, shade = false; const D = B.D, need = this.zeroVertex; pass.setBindGroup(1, this.viewGroup, [slot * VSIZE]);

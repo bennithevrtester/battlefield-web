@@ -24,6 +24,9 @@
   .bar { position: relative; height: 34px; margin-top: 8px; cursor: pointer; touch-action: none; } .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 7px; border-radius: 4px; background: var(--line); }
   .bar .done { position: absolute; left: 0; top: 14px; height: 7px; border-radius: 4px; background: var(--gold); } .bar .done::after { content: ""; position: absolute; right: -9px; top: -6px; width: 19px; height: 19px; border-radius: 50%; background: var(--ink); } .bar i { position: absolute; top: 10px; width: 2px; height: 15px; background: rgba(255, 240, 210, .5); }
   #top { position: fixed; right: 16px; top: calc(16px + env(safe-area-inset-top)); display: none; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 32px); } .in #top { display: flex; }
+  #nav { position: fixed; left: 16px; top: calc(16px + env(safe-area-inset-top)); display: none; gap: 10px; } .in #nav { display: flex; } #nav button { background: var(--sheet); border-color: var(--line); padding: 5px 16px; min-height: 50px; } #nav button:hover { background: rgba(70, 60, 48, .95); }
+  .home #menu, .home #nav, .home #top, .home #tips { display: none; }
+  #goon { display: inline-flex; background: var(--gold); color: #1c1408; font-size: 18px; padding: 10px 24px; margin: 0 0 22px; } #goon[hidden] { display: none; } #goon:hover { background: #f2c568; }
   #vr { background: var(--gold); color: #1c1408; font-weight: 600; padding: 7px 18px; } #fold { background: var(--sheet); border-color: var(--line); }
   #tips { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); text-align: right; font-size: 14px; color: var(--ink); text-shadow: 0 1px 3px #000, 0 0 8px #000; display: none; max-width: 420px; pointer-events: none; } .in #tips { display: block; } #tips span { display: block; }
   #start { position: fixed; inset: 0; overflow: auto; background: #14110e; padding: calc(28px + env(safe-area-inset-top)) 24px 40px; } .in #start { background: rgba(20, 17, 14, .8); }
@@ -34,6 +37,7 @@
   #load { display: none; margin-top: 24px; } .loading #load { display: block; } .loading #battles, .loading #ages { opacity: .35; pointer-events: none; } #loadtrack { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 10px; } #loadbar { height: 100%; width: 0; background: var(--gold); }
   #hint { color: var(--soft); font-size: 15px; display: block; margin-top: 22px; }
   #credits { margin: 26px 0 0 !important; font-size: 15px; } #credits a { color: var(--soft); } .loading #credits { visibility: hidden; }
+  #report { margin-top: 14px; align-items: flex-start; text-align: left; padding: 8px 16px; } .loading #report { visibility: hidden; }
   #problems { position: fixed; left: 16px; right: 16px; top: 76px; max-height: 40%; overflow: auto; margin: 0; padding: 12px; background: rgba(70, 22, 14, .94); border-radius: 10px; font: 13px/1.35 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; z-index: 3; }
   @media (max-width: 640px) { #tips { display: none !important; } #menu { left: 8px; width: calc(100vw - 16px); bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 62vh; padding: 12px; } .row { gap: 6px; } button { padding: 6px; font-size: 15px; } }
 </style>
@@ -41,10 +45,11 @@
 <body>
 <canvas id="view" aria-label="The battlefield"></canvas>
 <div id="menu"></div>
+<div id="nav"><button id="back"><b>‹ Back</b><small id="backto"></small></button><button id="home"><b>Main menu</b><small>all battles</small></button></div>
 <div id="top"><button id="fold"><b>Hide or show the menu</b></button><button id="vr" disabled><b>Enter the battlefield</b></button></div>
 <div id="tips"><span id="fps"></span><span id="status"></span><span>Drag the ground to move, scroll to come closer</span><span>Click a unit to learn about it, double-click a place to stand there</span><span>On the ground: drag to look, W A S D to walk</span></div>
-<div id="start"><div><h1 id="many">Battles, from above and from among the men</h1><p>The battle code of the Galaxy XR app, running in the browser. Choose a battle, let the hours pass, come down to the ground, or stand beside a commander.</p><div id="ages" hidden></div><div id="battles"></div><div id="load"><span id="loadtext"></span><div id="loadtrack"><div id="loadbar"></div></div></div><span id="hint"></span><p id="credits"><a href="credits.html">Sources and credits</a></p></div></div>
+<div id="start"><div><h1 id="many">Battles, from above and from among the men</h1><p>The battle code of the Galaxy XR app, running in the browser. Choose a battle, let the hours pass, come down to the ground, or stand beside a commander.</p><button id="goon" hidden><b></b></button><div id="ages" hidden></div><div id="battles"></div><div id="load"><span id="loadtext"></span><div id="loadtrack"><div id="loadbar"></div></div></div><span id="hint"></span><p id="credits"><a href="credits.html">Sources and credits</a></p><button id="report"><b>Report</b><small>how this device has managed so far, to paste into the chat with Claude</small></button></div></div>
 <pre id="problems" hidden></pre>
-<script type="module" src="b-896bbb31/main.js"></script>
+<script type="module" src="b-e95709f1/main.js"></script>
 </body>
 </html>
