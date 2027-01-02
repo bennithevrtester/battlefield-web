@@ -1,0 +1,36 @@
+Timestamp               Ty Process[PID:TID]
+2027-01-02 19:49:16.685 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Process] 0x10403c0c0 - GPUProcess::initializeGPUProcess:
+2027-01-02 19:49:16.689 Df com.apple.WebKit.GPU[5957:50ca] [com.apple.WebKit:Loading] Received Launch Services database
+2027-01-02 19:49:16.696 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.TCC:access] send_message_with_reply_sync(): XPC_ERROR_CONNECTION_INVALID for message 0xbff088000
+2027-01-02 19:49:16.696 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.TCC:access] TCCAccessRequest_block_invoke: Connection invalid
+2027-01-02 19:49:16.741 F  com.apple.WebKit.GPU[5957:50c8] [com.apple.CarbonCore:sharedcache] checkinWithServer Failed bootstrap_lookup2 for name of coreservicesd, kern_return_t=#1100/0x44c Permission denied name=com.apple.CoreServices.coreservicesd
+2027-01-02 19:49:16.755 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Process] 0x10403c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=2
+2027-01-02 19:49:16.810 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0xbff204a80> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2027-01-02 19:49:17.008 Df com.apple.WebKit.GPU[5957:50e8] [com.apple.WebKit:Generic] <private>
+2027-01-02 19:49:17.175 E  com.apple.WebKit.GPU[5957:50e8] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2027-01-02 19:49:18.379 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::setCategory(1A596B6FFEB0AD72) None mode = Default policy = Default
+2027-01-02 19:49:18.387 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::setPreferredBufferSize(1A596B6FFEB0AD72) 128
+2027-01-02 19:49:18.388 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::setCategory(1A596B6FFEB0AD72) AmbientSound mode = Default policy = Default
+2027-01-02 19:49:18.389 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] RemoteAudioDestination::RemoteAudioDestination(42FCAC95E43145B3)
+2027-01-02 19:49:18.410 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.libsqlite3:logging-persist] cannot open file at line 51044 of [f0ca7bba1c]
+2027-01-02 19:49:18.410 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.libsqlite3:logging-persist] os_unix.c:51044: (2) open(/private/var/db/DetachedSignatures) - No such file or directory
+2027-01-02 19:49:18.470 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.audioanalytics:carc] Reporter disconnected. { function=sendMessage, reporterID=25585120182274 }
+2027-01-02 19:49:18.473 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] RemoteAudioDestination::start(42FCAC95E43145B3)
+2027-01-02 19:49:18.474 Df com.apple.WebKit.GPU[5957:50ca] [com.apple.WebKit:Media] AudioSession::setEligibleForSmartRouting() true
+2027-01-02 19:49:18.505 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::tryToSetActive(0) is active = true, previousIsActive = false
+2027-01-02 19:49:18.506 E  com.apple.WebKit.GPU[5957:50cc] [com.apple.runningboard:connection] The sandbox in this process does not allow access to RunningBoard.
+2027-01-02 19:49:18.506 E  com.apple.WebKit.GPU[5957:50cc] [com.apple.runningboard:connection] Handshake aborted as the connection has been invalidated
+2027-01-02 19:49:18.507 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=NSCocoaErrorDomain Code=4099 "Couldn’t communicate with a helper application." UserInfo={NSLocalizedFailureReason=The connection does not exist}>
+2027-01-02 19:49:18.507 E  com.apple.WebKit.GPU[5957:50c8] [com.apple.coreaudio:AMCP]           HALRBSAssertionGlue.mm:98    Failed to acquire the AudioHAL RBSAssertion for pid: 5957 with code: 4099 - NSCocoaErrorDomain
+2027-01-02 19:49:20.217 E  com.apple.WebKit.GPU[5957:50e8] (libCoreFSCache.dylib) fopen failed for data file: errno = 2 (No such file or directory)
+2027-01-02 19:50:45.109 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::tryToSetActive(0) is active = false, previousIsActive = true
+2027-01-02 19:50:45.114 Df com.apple.WebKit.GPU[5957:625b] [com.apple.WebKit:Media] AudioSession::setEligibleForSmartRouting() false
+2027-01-02 19:50:45.182 Df com.apple.WebKit.GPU[5957:50ce] [com.apple.WebKit:Media] AudioSession::setEligibleForSmartRouting() true
+2027-01-02 19:50:45.191 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::tryToSetActive(0) is active = true, previousIsActive = false
+2027-01-02 19:50:45.261 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] RemoteAudioDestination::stop(42FCAC95E43145B3)
+2027-01-02 19:50:46.412 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Process] 0x10403c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=5
+2027-01-02 19:50:47.501 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::setCategory(1A596B6FFEB0AD72) AmbientSound mode = Default policy = Default
+2027-01-02 19:51:12.927 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] AudioSession::setCategory(1A596B6FFEB0AD72) None mode = Default policy = Default
+2027-01-02 19:51:12.927 Df com.apple.WebKit.GPU[5957:625a] [com.apple.WebKit:Media] AudioSession::setEligibleForSmartRouting() false
+2027-01-02 19:51:13.522 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Process] 0x10403c0c0 - GPUProcess::removeGPUConnectionToWebProcess: processIdentifier=2
+2027-01-02 19:51:13.523 Df com.apple.WebKit.GPU[5957:50c8] [com.apple.WebKit:Media] RemoteAudioDestination::~RemoteAudioDestination(42FCAC95E43145B3)

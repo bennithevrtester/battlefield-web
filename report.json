@@ -1,0 +1,49 @@
+[
+ {
+  "task": "gpu,1888x1792,waterloo:v1:0,waterloo:v1:2,waterloo:v1:2:meadow,waterloo:v1:2:nook,waterloo:v1:2:men,waterloo:v1:2:meadow+nook+men,waterloo:v1:1,waterloo:v1:3,waterloo:v1:0,waterloo:v1:2",
+  "seconds": 102.1,
+  "most_MB": {
+   "page": 390,
+   "page counted": 682,
+   "graphics": 232,
+   "graphics counted": 154
+  },
+  "course_s_page_graphics": "25/420/65 35/526/32 45/526/51 56/527/79 66/537/96 78/628/116 88/658/135 98/682/154",
+  "result": {
+   "waterloo:v1:0": "12.3 ms, code 6.2, 115 draws",
+   "waterloo:v1:2": "35.5 ms, code 7.2, 165 draws, meadow 430, men 5",
+   "waterloo:v1:2:meadow": "33.8 ms, code 8.5, 162 draws, men 5",
+   "waterloo:v1:2:nook": "30.0 ms, code 6.7, 132 draws, meadow 430, men 5",
+   "waterloo:v1:2:men": "33.2 ms, code 11.0, 162 draws, meadow 430",
+   "waterloo:v1:2:meadow+nook+men": "24.0 ms, code 5.5, 132 draws",
+   "waterloo:v1:1": "29.2 ms, code 9.5, 156 draws, meadow 254, men 2",
+   "waterloo:v1:3": "39.5 ms, code 5.8, 133 draws, meadow 466, men 5",
+   "chip": "apple apple apple apple",
+   "timestamps": false,
+   "errors": []
+  }
+ },
+ {
+  "task": "gpu,944x896,waterloo:v1:0,waterloo:v1:2,waterloo:v1:2:meadow+nook+men,waterloo:v1:2:meadow+nook+men+BfTerrain,waterloo:v1:2:meadow+nook+men+BfCrowd,waterloo:v1:2:meadow+nook+men+BfTerrain+BfCrowd,waterloo:v1:2:meadow+nook+men+shadows",
+  "seconds": 27.7,
+  "most_MB": {
+   "page": 439,
+   "graphics": 358,
+   "page counted": 759,
+   "graphics counted": 268
+  },
+  "course_s_page_graphics": "8/648/196 18/648/245",
+  "result": {
+   "waterloo:v1:0": "8.3 ms, code 6.0, 114 draws",
+   "waterloo:v1:2": "26.0 ms, code 7.8, 132 draws, meadow 430, men 5",
+   "waterloo:v1:2:meadow+nook+men": "16.7 ms, code 5.0, 162 draws",
+   "waterloo:v1:2:meadow+nook+men+BfTerrain": "16.2 ms, code 6.3, 132 draws",
+   "waterloo:v1:2:meadow+nook+men+BfCrowd": "13.7 ms, code 4.7, 162 draws",
+   "waterloo:v1:2:meadow+nook+men+BfTerrain+BfCrowd": "11.8 ms, code 6.7, 132 draws",
+   "waterloo:v1:2:meadow+nook+men+shadows": "18.0 ms, code 8.3, 162 draws",
+   "chip": "apple apple apple apple",
+   "timestamps": false,
+   "errors": []
+  }
+ }
+]
