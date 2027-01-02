@@ -12,7 +12,7 @@ const MEADOWS = [null,
   [ring(.75, -1, 1, 7, 2.8, 4, 1024), ring(1.75, 4, 3, 19, 6, 3, 704), ring(4, 12.5, 6.5, 55, 20, 2, 448)]];
 
 export class Near {
-  constructor(P) { this.P = P; this.ready = false; this.battle = null; this.pipes = new Map(); this.grass = 1; }
+  constructor(P) { this.P = P; this.ready = false; this.battle = null; this.pipes = new Map(); this.orders = new Map(); this.grass = 1; }
   async load() {
     const X = await this.P.get('extra.json').then(r => r.json()); this.share = X.share; this.progs = {}; for (const [k, p] of Object.entries(X.programs)) this.progs[k] = { ...p, code: p.code.map((text, i) => ({ o: 'near ' + k + i, text })) };
     const dev = this.P.device; this.blades = dev.createBuffer({ size: TILES * BLADES * BYTES, usage: U.STORAGE }); this.seen = dev.createBuffer({ size: TILES * 16, usage: U.STORAGE | U.COPY_DST }); this.jobs = dev.createBuffer({ size: TILES * 16, usage: U.STORAGE | U.COPY_DST }); this.lit = dev.createBuffer({ size: TILES * BLADES * 16, usage: U.STORAGE });
@@ -39,7 +39,7 @@ export class Near {
   pipe(prog, r, compute) {
     const P = this.P, key = prog.code[0].o + JSON.stringify(r.sig) + P.samples + P.colorFormat; let p = this.pipes.get(key); if (p) return p; p = { pipe: null }; this.pipes.set(key, p); const fail = e => { P.errors.push(prog.name + ': ' + e.message); };
     p.ready = P.lane(async () => { if (compute) { const m = await P.module(prog, 0, r.sig); p.pipe = await P.device.createComputePipelineAsync({ label: prog.name, layout: r.pl, compute: { module: m, entryPoint: prog.entries[0] } }); return; }
-      const [vs, fs] = await Promise.all([P.module(prog, 0, r.sig), P.module(prog, 1, r.sig)]); p.pipe = await P.device.createRenderPipelineAsync({ label: prog.name, layout: r.pl, vertex: { module: vs, entryPoint: prog.entries[0], buffers: [] }, fragment: { module: fs, entryPoint: prog.entries[1], targets: [{ format: P.colorFormat, writeMask: 7 }] }, primitive: { topology: 'triangle-strip', cullMode: 'none' }, multisample: { count: P.samples }, depthStencil: { format: P.depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' } }); }).catch(fail); return p;
+      const [vs, fs] = await Promise.all([P.module(prog, 0, r.sig), P.module(prog, 1, r.sig)]); p.pipe = await P.device.createRenderPipelineAsync({ label: prog.name, layout: r.pl, vertex: { module: vs, entryPoint: prog.entries[0], buffers: [] }, fragment: { module: fs, entryPoint: prog.entries[1], targets: [{ format: P.colorFormat, writeMask: 7 }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, multisample: { count: P.samples }, depthStencil: { format: P.depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' } }); }).catch(fail); return p;
   }
 
   // Before the picture: which tiles may be seen, and which of them have to grow first. head: eye and the way it looks; scale: how large the viewer is
@@ -61,14 +61,17 @@ export class Near {
       }
       rows.push([at, n - at]);
     }
-    if (!n) return; const Q = P.device.queue, point = this.point || .0008; this.put(B, S, grow, 0); RINGS.forEach((R, r) => this.put(B, S, draw, r + 1, { _Ring: [rows[r][0], R.pieces, r, point], _RingFade: [R.from, 1 / R.up, R.to, 1 / R.down], _RingMore: [R.many, 0, 0, 0] })); RINGS.forEach((R, r) => this.put(B, S, shine, r + 4, { _Ring: [rows[r][0], 0, r, 0] })); Q.writeBuffer(this.values, 0, this.cpu); Q.writeBuffer(this.seen, 0, L, 0, n * 4);
+    if (!n) return; const Q = P.device.queue, point = this.point || .0008; this.put(B, S, grow, 0); RINGS.forEach((R, r) => this.put(B, S, draw, r + 1, { _Ring: [rows[r][0], R.pieces, r, point], _RingFade: [R.from, 1 / R.up, R.to, 1 / R.down] })); RINGS.forEach((R, r) => this.put(B, S, shine, r + 4, { _Ring: [rows[r][0], 0, r, 0] })); Q.writeBuffer(this.values, 0, this.cpu); Q.writeBuffer(this.seen, 0, L, 0, n * 4);
     if (j) { Q.writeBuffer(this.jobs, 0, J, 0, j * 4); const pass = enc.beginComputePass(); pass.setPipeline(pg.pipe); pass.setBindGroup(0, rg.group, [0]); pass.setBindGroup(1, P.viewGroup, [first * 768]); pass.dispatchWorkgroups(BLADES / 64, j, 1); pass.end(); }
     this.now = { pipe: pd.pipe, group: rd.group, rows, RINGS, shine: ps.pipe, light: rs.group, first }; this.told = { tiles: n, grown: j };
   }
+  // the corners of all blades of a tile in the order of their triangles
+  order(R) { const key = R.pieces + 'x' + R.many; let b = this.orders.get(key); if (b) return b; const c = R.pieces * 2 + 1, t = R.pieces * 2 - 1, a = new Uint16Array(Math.ceil(R.many * t * 3 / 2) * 2); let n = 0; for (let k = 0; k < R.many; k++) for (let j = 0; j < t; j++) { a[n++] = k * c + j; a[n++] = k * c + j + 1; a[n++] = k * c + j + 2; }
+    b = { ib: this.P.device.createBuffer({ size: a.byteLength, usage: U.INDEX | U.COPY_DST }), n }; this.P.device.queue.writeBuffer(b.ib, 0, a); this.orders.set(key, b); return b; }
   // after the shadows and before the eyes: the light on every blade
   shine(enc) { const N = this.now; if (!N) return; const pass = enc.beginComputePass(); pass.setPipeline(N.shine); pass.setBindGroup(1, this.P.viewGroup, [N.first * 768]); N.rows.forEach(([at, n], r) => { if (!n) return; pass.setBindGroup(0, N.light, [(r + 4) * this.step]); pass.dispatchWorkgroups(Math.ceil(N.RINGS[r].many / 64), n, 1); }); pass.end(); }
   // the tiles that have not been seen for the longest time make room
   spare(stamp) { const A = [...this.tiles].filter(t => t[1].at !== stamp).sort((a, b) => a[1].at - b[1].at).slice(0, 200); for (const [k, t] of A) { this.tiles.delete(k); this.free.push(t.slot); } }
   // in the picture of an eye, before the ground: what the blades hide of it need not be worked out
-  draw(pass, slot) { const N = this.now; if (!N) return false; pass.setPipeline(N.pipe); pass.setBindGroup(1, this.P.vg, [slot * 768]); N.rows.forEach(([at, n], r) => { if (!n) return; pass.setBindGroup(0, N.group, [(r + 1) * this.step]); pass.draw(N.RINGS[r].pieces * 2 + 1, n * N.RINGS[r].many); }); return true; }
+  draw(pass, slot) { const N = this.now; if (!N) return false; pass.setPipeline(N.pipe); pass.setBindGroup(1, this.P.vg, [slot * 768]); N.rows.forEach(([at, n], r) => { if (!n) return; pass.setBindGroup(0, N.group, [(r + 1) * this.step]); const o = this.order(N.RINGS[r]); pass.setIndexBuffer(o.ib, 'uint16'); pass.drawIndexed(o.n, n); }); return true; }
 }

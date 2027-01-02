@@ -46,6 +46,12 @@ const ZT = ['always', 'never', 'greater', 'equal', 'greater-equal', 'less', 'not
 const RT = { 100: 'rgba8unorm', 101: 'depth32float', 102: 'rgba16float', 122: 'rgba16float', 113: 'rg16float', 115: 'r16float', 116: 'r8unorm' }, TF = { 4: ['rgba8unorm', 4], 17: ['rgba16float', 8], 15: ['r16float', 2], 16: ['rg16float', 4], 63: ['r8unorm', 1], 62: ['rg8unorm', 2], 1: ['r8unorm', 1], 18: ['rg16float', 4] };
 const BPP = { 'rgba8unorm': 4, 'rgba8unorm-srgb': 4, 'r8unorm': 1, 'rg8unorm': 2, 'r16float': 2, 'rg16float': 4, 'rgba16float': 8 };
 
+// A vertex program that gives back nothing but the place of a corner: the real one becomes an ordinary function, and what else it works out is left out by the chip's own compiler.
+function whereOnly(code, entry) {
+  const m = new RegExp('@vertex\\s*fn\\s+' + entry + '\\(([\\s\\S]*?)\\)\\s*->\\s*(\\w+)\\s*\\{').exec(code); if (!m) return code; const body = new RegExp('struct\\s+' + m[2] + '\\s*\\{([\\s\\S]*?)\\}').exec(code), at = body && /@builtin\(position\)\s*(\w+)\s*:/.exec(body[1]); if (!at) return code;
+  const names = [...m[1].replace(/@\w+(\([^)]*\))?\s*/g, '').matchAll(/(\w+)\s*:/g)].map(x => x[1]);
+  return code.replace(m[0], `fn whole_program(${m[1].replace(/@\w+(\([^)]*\))?\s*/g, '')}) -> ${m[2]}\n{`) + `\n@vertex\nfn ${entry}(${m[1]}) -> @builtin(position) vec4<f32> { return whole_program(${names.join(', ')}).${at[1]}; }\n`;
+}
 // What the detail levels (Light, Balanced, High, Ultra) mean for what the page adds round a viewer on the ground: how fine the sun's shadows are and how they are split between near and far, the shade between near
 // things, how many men and horses get their finest shape, how much of the meadow grows.
 const LOOK = [{ tile: 1024, split: [.18, 1], nook: 0, men: 0, grass: 0 }, { tile: 1024, split: [.18, 1], nook: 1, men: 8, grass: 1 }, { tile: 2048, split: [.075, .28, 1], nook: 1, men: 14, grass: 2 }, { tile: 2048, split: [.075, .28, 1], nook: 1, men: 24, grass: 3 }];
@@ -179,11 +185,12 @@ export class Player {
     }
     return head + code;
   }
-  module(prog, which, sig) {
-    const key = prog.code[which].o + '|' + JSON.stringify(sig); let m = this.mods.get(key);
+  // where: only where the corners come to lie, without what the pixels would want to know of them (nook.js)
+  module(prog, which, sig, where) {
+    const key = prog.code[which].o + '|' + JSON.stringify(sig) + (where ? '|where' : ''); let m = this.mods.get(key);
     if (!m) {
       const c = prog.code[which]; m = (c.text ? Promise.resolve(c.text) : this.blob(c).then(b => new TextDecoder().decode(b))).then(text => {          // (a program corrected between two builds brings its text along: fixprog.py)
-        let code = this.patch(text, prog, sig); if (which === 1 && prog.name === 'BfShade') { const was = code; code = code.replace(/vec4<f32>\(\s*(\w+\.dark_0)\s*,\s*(\w+)\s*\)/, 'vec4<f32>($1, mix(1.0, $1.z, $2))'); if (code === was) this.errors.push('the shade of the far figures could not be set up'); } const mod = this.device.createShaderModule({ label: prog.name + ' ' + prog.mode + ' ' + which, code });
+        let code = this.patch(text, prog, sig); if (which === 1 && prog.name === 'BfShade') { const was = code; code = code.replace(/vec4<f32>\(\s*(\w+\.dark_0)\s*,\s*(\w+)\s*\)/, 'vec4<f32>($1, mix(1.0, $1.z, $2))'); if (code === was) this.errors.push('the shade of the far figures could not be set up'); } if (where) code = whereOnly(code, prog.entries[which]); const mod = this.device.createShaderModule({ label: prog.name + ' ' + prog.mode + ' ' + which, code });
         mod.getCompilationInfo().then(i => { for (const x of i.messages) if (x.type === 'error') this.errors.push(`${prog.name} ${prog.mode}: ${x.message} | ${(code.split('\n')[x.lineNum - 1] || '').trim().slice(0, 160)}`); }); return mod;
       }); this.mods.set(key, m);
     }
