@@ -59,6 +59,7 @@ async function open(id, at) {
     console.error(e); steady.write('could not load ' + m.title + ': ' + e.message); if (await newer() && !xr && sessionStorage.getItem('hx.renewed') !== player.index.build) { sessionStorage.setItem('hx.renewed', player.index.build); location.hash = id; location.reload(); return false; }
     const t = 'Could not load ' + m.title + ': ' + e.message; say(t); $('loadtext').textContent = t; trouble(e.message); fade.now = 1; fade.to = 0; note(t, 30);
   }
+  player.onbytes = null;          // (what is fetched later, such as a drawing program that is needed for the first time, is not "loading" any more: the board would show nothing else from then on)
   if (!ok) { opening = null; steady.over(); } $('start').classList.remove('loading'); ui.loading = ''; problems(); busy = false; return ok;
 }
 const clockOf = t => { const m = Math.floor(((B.about.start + t) % 1440 + 1440) % 1440 + 1e-3); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
