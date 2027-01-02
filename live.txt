@@ -1,3 +1,3 @@
-# Bunker Hill on the true map, build 896bbb31 (2 January 2027)
+# Back, main menu, board that moves, build e95709f1 (2 January 2027)
 at:https://bennithevrtester.github.io/battlefield-web/
-round,1,bunkerhill,ilerda,hohenfriedberg,waterloo,weir;live
+round,1,waterloo,gaugamela,bunkerhill;live
