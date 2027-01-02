@@ -1,7 +1,5 @@
-xr,hohenfriedberg;mock
-xr,waterloo;mock
-xr,syracuse;mock
-xr2,leuthen,constantinople;mock
-xr,trafalgar;mock
-xr,kunersdorf;mock
+xr,bunkerhill;mock
+all,bunkerhill,400
+two,bunkerhill,ilerda
+xr2,bunkerhill,solferino;mock
 round,1;live
