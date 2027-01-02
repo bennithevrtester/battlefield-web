@@ -1,1 +1,1 @@
-foot,trafalgar,waterloo;mock all,waterloo,400
+round,1,waterloo
