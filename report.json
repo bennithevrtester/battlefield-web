@@ -1,0 +1,24 @@
+[
+ {
+  "task": "round,1,waterloo,gaugamela,bunkerhill;live",
+  "seconds": 119.5,
+  "most_MB": {
+   "page": 554,
+   "page counted": 686,
+   "graphics": 287,
+   "graphics counted": 195
+  },
+  "course_s_page_graphics": "21/319/53 33/466/22 43/465/42 53/465/53 63/475/77 73/415/96 83/503/115 93/505/162 103/538/126 113/686/126",
+  "result": {
+   "rounds": [
+    [
+     "waterloo 64.0 s, 3 pictures, ",
+     "gaugamela 15.6 s, 174 pictures, ",
+     "bunkerhill 11.8 s, 208 pictures, "
+    ]
+   ],
+   "log": [],
+   "errors": []
+  }
+ }
+]
