@@ -1,1 +1,1 @@
-foot,hohenfriedberg;mock xr,hastings;mock flatnav,waterloo
+round,1,waterloo

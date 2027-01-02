@@ -1,1 +1,1 @@
-foot,waterloo,ilerda;mock xr2,waterloo,marathon;mock flatnav,waterloo
+foot,trafalgar,waterloo;mock
